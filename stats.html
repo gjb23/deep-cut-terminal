@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How People Lie with Statistics — Interactive Field Guide</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            paper: '#f8f7f4',
+            cream: '#f1efe9',
+            ink: '#0f172a',
+            crimson: '#991b1b',
+            forest: '#14532d',
+            amberDeep: '#b45309'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f8f7f4; color: #0f172a; font-family: 'Inter', system-ui, sans-serif; }
+    .font-editorial { font-family: 'Newsreader', Georgia, serif; }
+    .card-shadow { box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06); }
+    .toggle-misleading { background-color: #991b1b; color: #ffffff; }
+    .toggle-honest { background-color: #14532d; color: #ffffff; }
+    .toggle-off { background-color: transparent; color: #475569; }
+    .toggle-off:hover { background-color: #e2e8f0; color: #0f172a; }
+    .demo-tab-active { background-color: #0f172a; color: #f8f7f4; }
+    .demo-tab-inactive { background-color: #ffffff; color: #475569; border: 1px solid #cbd5e1; }
+    .demo-tab-inactive:hover { color: #0f172a; border-color: #94a3b8; }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 rounded bg-ink text-paper font-editorial font-bold text-base flex items-center justify-center shrink-0">F</span>
+        <span class="font-bold text-sm tracking-tight text-ink truncate">Fractal Inklings &middot; Field Guide</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <a href="#lab" class="hidden sm:inline text-slate-600 hover:text-ink transition-colors">Interactive Lab</a>
+        <a href="#checklist" class="hidden sm:inline text-slate-600 hover:text-ink transition-colors">BS Detector</a>
+        <button id="top-embed-btn" class="px-3 py-1.5 rounded-md bg-ink text-paper hover:bg-slate-800 transition-colors whitespace-nowrap">
+          Copy WP Embed
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14 sm:space-y-20">
+
+    <!-- Hero -->
+    <section class="space-y-5 max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amberDeep text-xs font-semibold uppercase tracking-wider">
+        <span>Standalone Guide</span>
+        <span class="w-1 h-1 rounded-full bg-amberDeep"></span>
+        <span>garrettjamesblack.net</span>
+      </div>
+      <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-ink">
+        How People Lie with Statistics
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+        Seven decades ago, Darrell Huff published <em class="text-ink font-medium">How to Lie with Statistics</em> (1954, W. W. Norton &amp; Company)—a tiny book that exposed how honest-looking numbers bend perception. Every trick Huff catalogued still shows up daily in earnings decks, macro charts, fund pitches, and financial headlines.
+      </p>
+      <p class="text-xs font-mono text-slate-500">
+        Primary Reference: Darrell Huff, <em>How to Lie with Statistics</em> (New York: W. W. Norton &amp; Company, 1954). Charts below use illustrative demonstration datasets so the distortion isolates cleanly.
+      </p>
+    </section>
+
+    <!-- INTERACTIVE HONEST VS. MISLEADING LAB -->
+    <section id="lab" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-amberDeep">Interactive Lab</div>
+          <h2 class="font-editorial text-3xl font-bold text-ink mt-1">Same Data. Opposite Story.</h2>
+          <p class="text-sm text-slate-600 mt-1">Flip between the misleading framing and the honest framing without changing a single underlying number.</p>
+        </div>
+        <!-- Mode Toggle -->
+        <div class="inline-flex items-center bg-slate-200/80 p-1 rounded-lg self-start md:self-auto" role="group" aria-label="Chart framing mode">
+          <button id="btn-misleading" class="toggle-misleading px-3.5 py-1.5 rounded-md text-xs font-bold transition-all">
+            Misleading View
+          </button>
+          <button id="btn-honest" class="toggle-off px-3.5 py-1.5 rounded-md text-xs font-bold transition-all">
+            Honest View
+          </button>
+        </div>
+      </div>
+
+      <!-- Demo Switcher -->
+      <div class="flex flex-wrap gap-2">
+        <button data-demo="axis" class="demo-tab-active px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+          1. Truncated Y-Axis (Gee-Whiz Graph)
+        </button>
+        <button data-demo="cherry" class="demo-tab-inactive px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+          2. Cherry-Picked Start &amp; Nominal Dollars
+        </button>
+        <button data-demo="average" class="demo-tab-inactive px-3.5 py-2 rounded-lg text-xs font-semibold transition-all">
+          3. Mean vs. Median Outlier Skew
+        </button>
+      </div>
+
+      <!-- Chart Card -->
+      <div class="bg-white rounded-2xl card-shadow p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="demo-badge" class="px-2 py-0.5 rounded bg-rose-100 text-crimson text-[10px] font-mono font-bold uppercase tracking-wider">Misleading Framing</span>
+              <span class="text-[11px] font-mono text-slate-400">Illustrative Data</span>
+            </div>
+            <h3 id="demo-title" class="font-editorial text-2xl font-bold text-ink"></h3>
+            <p id="demo-subtitle" class="text-sm text-slate-600"></p>
+          </div>
+          <div id="demo-stat" class="bg-cream rounded-lg px-4 py-2.5 text-right shrink-0">
+            <div id="demo-stat-label" class="text-[10px] font-mono uppercase tracking-wider text-slate-500"></div>
+            <div id="demo-stat-val" class="text-2xl font-bold font-mono text-crimson"></div>
+          </div>
+        </div>
+
+        <div class="relative h-72 sm:h-80">
+          <canvas id="labChart"></canvas>
+        </div>
+
+        <div id="demo-callout" class="rounded-xl p-4 text-sm leading-relaxed border"></div>
+      </div>
+    </section>
+
+    <!-- HUFF'S 7 CLASSIC TRICKS + MODERN FINANCE EXAMPLES -->
+    <section class="space-y-6">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-widest text-amberDeep">Huff (1954) &rarr; Modern Markets</div>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-ink mt-1">Seven Classic Tricks in Modern Finance</h2>
+        <p class="text-sm text-slate-600 mt-1 max-w-2xl">Each concept maps directly to chapters in Darrell Huff's <em>How to Lie with Statistics</em> (1954), paired with how it appears in investing and macro commentary today.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 1 &middot; Built-In Bias</span>
+            <span class="text-slate-400">Sample Selection</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">The Sample with the Built-In Bias</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Huff warned that unrepresentative samples quietly invalidate headline conclusions. In markets, the classic culprit is <strong class="text-ink">survivorship bias</strong>: active fund rankings, equity factor backtests, and startup-return benchmarks that silently drop liquidated, merged, or failed entities—overstating average realized returns.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 2 &middot; Well-Chosen Average</span>
+            <span class="text-slate-400">Mean / Median / Mode</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Mean vs. Median vs. Mode</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            When a distribution is skewed, the arithmetic <em>mean</em> pulls far above what a typical participant experiences. You see it in <strong class="text-ink">household net-worth stats</strong> (skewed by ultra-high-net-worth tails) and <strong class="text-ink">equity-index returns</strong> where a handful of mega-cap winners mask a flat median stock.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 3 &middot; Little Figures Missing</span>
+            <span class="text-slate-400">Precision Illusion</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Omitted Margins of Error &amp; Ranges</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            A single number feels authoritative precisely because it hides its uncertainty. Macro headlines frequently publish <strong class="text-ink">single-point GDP revisions, payroll prints, or recession odds</strong> without mentioning sampling error, confidence bands, or how wide historical revision ranges typically run.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 5 &middot; The Gee-Whiz Graph</span>
+            <span class="text-slate-400">Visual Distortion</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Truncated Axes &amp; Dual-Axis Illusions</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Chopping off the bottom of a bar or line chart makes a 4% gain look like a 400% breakout. Its modern cousin is the <strong class="text-ink">unanchored dual-axis overlay</strong>, where two unrelated macro series are scaled independently until their lines magically appear to move in lockstep.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 7 &middot; Semiattached Figure</span>
+            <span class="text-slate-400">Mismatched Metrics</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Price Return vs. Total Return (and Real Dollars)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            If you can't prove what you want, Huff wrote, prove something adjacent and pretend they match. Watch for <strong class="text-ink">price return charts</strong> that omit dividends, or multi-decade <strong class="text-ink">nominal dollar charts</strong> (home prices, box office, federal spending) that ignore cumulative inflation and population growth.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 8 &middot; Post Hoc Rides Again</span>
+            <span class="text-slate-400">Spurious Causation</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Correlation Dressed Up as Causation</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Because B followed A does not mean A caused B—especially when both respond to a third variable like interest rates or liquidity. Macro commentary routinely mistakes <strong class="text-ink">co-trending time series</strong> for causal laws, then sells timing models that break the moment regimes shift.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2.5 md:col-span-2">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+            <span class="text-amberDeep font-bold">Ch. 9 &middot; How to Statisticulate</span>
+            <span class="text-slate-400">Percentage Traps</span>
+          </div>
+          <h3 class="text-lg font-bold text-ink">Base-Rate Asymmetry &amp; Shifting Denominators</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Percentages hide denominators. A portfolio that falls <strong class="text-ink">50%</strong> needs a <strong class="text-ink">100% gain</strong> just to break even—yet newsletters love highlighting bounce-back percentages from a depressed trough. Likewise, "+120% revenue growth" off a $2M base sounds far hotter than "+6% growth" on a $10B incumbent, and "cherry-picked start dates" turn flat decades into miracle runs.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5-QUESTION BS DETECTOR CHECKLIST -->
+    <section id="checklist" class="bg-white rounded-2xl card-shadow p-6 sm:p-8 space-y-6 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-amberDeep">Ch. 10 &middot; How to Talk Back to a Statistic</div>
+          <h2 class="font-editorial text-3xl font-bold text-ink mt-1">The 5-Question BS Detector Checklist</h2>
+          <p class="text-sm text-slate-600 mt-0.5">Run any earnings deck, news chart, or fund pitch through these five checks before believing the headline.</p>
+        </div>
+        <div class="shrink-0 text-right">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Audit Score</div>
+          <div id="audit-score" class="text-2xl font-bold font-mono text-ink">0 / 5</div>
+        </div>
+      </div>
+
+      <div class="space-y-3" id="checklist-items">
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-cream/60 cursor-pointer transition-colors">
+          <input type="checkbox" class="audit-cb mt-1 w-4 h-4 accent-emerald-800 shrink-0">
+          <span class="text-sm text-slate-700 leading-relaxed"><strong class="text-ink">1. Who says so—and what is their incentive?</strong> Check whether the presenter sells the product, asset, or policy that looks good in the chart.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-cream/60 cursor-pointer transition-colors">
+          <input type="checkbox" class="audit-cb mt-1 w-4 h-4 accent-emerald-800 shrink-0">
+          <span class="text-sm text-slate-700 leading-relaxed"><strong class="text-ink">2. How do they know? (Sample &amp; Survivors)</strong> Verify sample size, selection criteria, and whether failed funds, delisted stocks, or non-respondents were dropped.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-cream/60 cursor-pointer transition-colors">
+          <input type="checkbox" class="audit-cb mt-1 w-4 h-4 accent-emerald-800 shrink-0">
+          <span class="text-sm text-slate-700 leading-relaxed"><strong class="text-ink">3. What's missing? (Axes, Error Bands &amp; Averages)</strong> Confirm zero-baseline axes where appropriate, check mean vs. median, and look for confidence ranges or revision risk.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-cream/60 cursor-pointer transition-colors">
+          <input type="checkbox" class="audit-cb mt-1 w-4 h-4 accent-emerald-800 shrink-0">
+          <span class="text-sm text-slate-700 leading-relaxed"><strong class="text-ink">4. Did somebody change the subject?</strong> Make sure the metric actually matches the claim—total vs. price return, real vs. nominal dollars, per-capita vs. aggregate totals.</span>
+        </label>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-cream/60 cursor-pointer transition-colors">
+          <input type="checkbox" class="audit-cb mt-1 w-4 h-4 accent-emerald-800 shrink-0">
+          <span class="text-sm text-slate-700 leading-relaxed"><strong class="text-ink">5. Does it make sense? (Start Date &amp; Causation)</strong> Shift the start date back 2–5 years and test whether a simple confounding variable explains the story better.</span>
+        </label>
+      </div>
+
+      <div id="audit-verdict" class="text-xs font-mono text-slate-500">Check off items as you review a chart or pitch.</div>
+    </section>
+
+    <!-- WORDPRESS EMBED & GITHUB PAGES EXPORT -->
+    <details id="embed-drawer" class="bg-white rounded-xl border border-slate-200 overflow-hidden group">
+      <summary class="px-5 py-4 bg-cream/70 cursor-pointer flex items-center justify-between select-none">
+        <span class="text-sm font-bold text-ink">WordPress Embed &amp; Zero-Conflict Hosting Instructions</span>
+        <span class="text-xs font-mono text-amberDeep group-open:rotate-180 transition-transform">&#9660;</span>
+      </summary>
+      <div class="p-5 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p>To drop this page onto <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">garrettjamesblack.net</code> without WordPress theme CSS bleeding into the charts or typography, host the standalone HTML file on <strong>GitHub Pages</strong> or <strong>Cloudflare Pages</strong> ($0/mo) and paste this single <strong>Custom HTML</strong> block into your WordPress page:</p>
+        <pre id="iframe-code" class="bg-ink text-slate-100 p-4 rounded-lg text-xs font-mono overflow-x-auto"></pre>
+        <div class="flex flex-wrap gap-2">
+          <button id="copy-iframe-btn" class="px-4 py-2 rounded-lg bg-ink hover:bg-slate-800 text-paper text-xs font-semibold transition-colors">
+            Copy WordPress &lt;iframe&gt; Block
+          </button>
+          <button id="copy-full-html-btn" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-ink text-xs font-semibold transition-colors">
+            Copy Full Standalone HTML
+          </button>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-ink text-paper text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xl"></div>
+
+  <footer class="border-t border-slate-200 bg-cream/60 py-6 px-4 text-center text-xs text-slate-500 space-y-1">
+    <p>Inspired by Darrell Huff, <em>How to Lie with Statistics</em> (W. W. Norton &amp; Company, 1954). Written for <strong>garrettjamesblack.net</strong> &middot; Educational content only, not investment advice.</p>
+  </footer>
+
+  <script>
+    // ---------------- STATE ----------------
+    let currentDemo = 'axis';
+    let currentMode = 'misleading'; // 'misleading' | 'honest'
+    let labChart = null;
+
+    const demos = {
+      axis: {
+        misleading: {
+          title: '“Explosive Revenue Breakout!” (Truncated Axis)',
+          subtitle: 'Y-axis cropped from $96M to $105M amplifies modest quarterly drift into a rocket ship.',
+          statLabel: 'Visual Jump',
+          statVal: '5.1× taller bar',
+          callout: '<strong>Why it misleads (Huff Ch. 5, The Gee-Whiz Graph):</strong> Cutting off the bottom 96% of the bar visually exaggerates a routine <strong>+5.1%</strong> six-quarter increase ($98.0M &rarr; $103.0M) so it feels like massive acceleration.',
+          calloutCls: 'bg-rose-50/70 border-rose-200 text-crimson'
+        },
+        honest: {
+          title: 'Steady, Modest Revenue Growth (Zero Baseline)',
+          subtitle: 'Same exact six quarters anchored at $0M show the true scale of the +$5M move.',
+          statLabel: 'Actual Change',
+          statVal: '+5.1% total',
+          callout: '<strong>Why it’s honest:</strong> Anchoring bar charts at zero preserves proportional area. Revenue rose from <strong>$98.0M to $103.0M</strong>—healthy, steady, and nowhere near a breakout.',
+          calloutCls: 'bg-emerald-50/70 border-emerald-200 text-forest'
+        }
+      },
+      cherry: {
+        misleading: {
+          title: '“+62% Boom Since the Trough!” (Cherry-Picked Start)',
+          subtitle: 'Starts right at a 2022 market bottom and plots nominal dollars without inflation adjustment.',
+          statLabel: 'Headline Return',
+          statVal: '+62.0%',
+          callout: '<strong>Why it misleads (Huff Ch. 7 &amp; 9, Semiattached / Statisticulation):</strong> Starting at a deep drawdown guarantees an eye-popping rebound percentage—and ignoring cumulative inflation overstates real purchasing power.',
+          calloutCls: 'bg-rose-50/70 border-rose-200 text-crimson'
+        },
+        honest: {
+          title: 'Full Cycle + Real (Inflation-Adjusted) Index',
+          subtitle: 'Same asset extended 2 years earlier to include the prior peak, alongside real dollars.',
+          statLabel: 'Real Gain vs Peak',
+          statVal: '+8.3% real',
+          callout: '<strong>Why it’s honest:</strong> Adding the prior cycle peak and deflating by cumulative inflation reveals that the “+62% boom” was mostly recovering prior losses plus inflation—a modest <strong>+8.3% real gain</strong> over the full window.',
+          calloutCls: 'bg-emerald-50/70 border-emerald-200 text-forest'
+        }
+      },
+      average: {
+        misleading: {
+          title: '“Average Annual Outcome: +17.6%” (Mean Only)',
+          subtitle: 'One extreme outlier pulls the arithmetic average sharply above almost everyone in the sample.',
+          statLabel: 'Reported Mean',
+          statVal: '+17.6%',
+          callout: '<strong>Why it misleads (Huff Ch. 2, The Well-Chosen Average):</strong> In a 10-observation sample where <strong>8 out of 10</strong> sit between &minus;2% and +9%, a single +135% outlier lifts the mean to <strong>+17.6%</strong>—making an exceptional tail look typical.',
+          calloutCls: 'bg-rose-50/70 border-rose-200 text-crimson'
+        },
+        honest: {
+          title: 'Full Distribution: Median +5.5% vs. Mean +17.6%',
+          subtitle: 'Showing every observation immediately exposes how one outlier skews the headline average.',
+          statLabel: 'Typical (Median)',
+          statVal: '+5.5%',
+          callout: '<strong>Why it’s honest:</strong> Plotting the full distribution separates the <strong>median (+5.5%)</strong> from the outlier-driven <strong>mean (+17.6%)</strong>—essential for judging startup returns, active funds, and household wealth.',
+          calloutCls: 'bg-emerald-50/70 border-emerald-200 text-forest'
+        }
+      }
+    };
+
+    function renderLab() {
+      const meta = demos[currentDemo][currentMode];
+      const isBad = currentMode === 'misleading';
+
+      const badge = document.getElementById('demo-badge');
+      badge.textContent = isBad ? 'Misleading Framing' : 'Honest Framing';
+      badge.className = isBad
+        ? 'px-2 py-0.5 rounded bg-rose-100 text-crimson text-[10px] font-mono font-bold uppercase tracking-wider'
+        : 'px-2 py-0.5 rounded bg-emerald-100 text-forest text-[10px] font-mono font-bold uppercase tracking-wider';
+
+      document.getElementById('demo-title').textContent = meta.title;
+      document.getElementById('demo-subtitle').textContent = meta.subtitle;
+      document.getElementById('demo-stat-label').textContent = meta.statLabel;
+      const sv = document.getElementById('demo-stat-val');
+      sv.textContent = meta.statVal;
+      sv.className = 'text-2xl font-bold font-mono ' + (isBad ? 'text-crimson' : 'text-forest');
+
+      const callout = document.getElementById('demo-callout');
+      callout.innerHTML = meta.callout;
+      callout.className = 'rounded-xl p-4 text-sm leading-relaxed border ' + meta.calloutCls;
+
+      if (labChart) labChart.destroy();
+      const ctx = document.getElementById('labChart');
+
+      if (currentDemo === 'axis') {
+        const labels = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6'];
+        const rev = [98.0, 99.1, 99.8, 101.2, 102.0, 103.0];
+        labChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Quarterly Revenue ($M)',
+              data: rev,
+              backgroundColor: isBad ? '#991b1b' : '#14532d',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                min: isBad ? 96 : 0,
+                max: isBad ? 105 : 120,
+                ticks: { callback: v => '$' + v + 'M', font: { family: 'JetBrains Mono', size: 11 } },
+                grid: { color: '#e2e8f0' }
+              },
+              x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 11, weight: '600' } } }
+            }
+          }
+        });
+      } else if (currentDemo === 'cherry') {
+        if (isBad) {
+          labChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['2022 Low', 'Q1 23', 'Q3 23', 'Q1 24', 'Q3 24', 'Q1 25', 'Q3 25', 'Q2 26'],
+              datasets: [{
+                label: 'Nominal Index (Trough = 100)',
+                data: [100, 114, 122, 134, 141, 149, 156, 162],
+                borderColor: '#991b1b', backgroundColor: 'rgba(153,27,27,0.12)', fill: true, tension: 0.25, borderWidth: 3
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { min: 90, max: 175, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
+            }
+          });
+        } else {
+          labChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['2021 Peak', 'Q1 22', '2022 Low', 'Q1 23', 'Q3 23', 'Q1 24', 'Q3 24', 'Q1 25', 'Q3 25', 'Q2 26'],
+              datasets: [
+                { label: 'Nominal Index (2021 Peak = 100)', data: [100, 88, 76, 87, 93, 102, 107, 113, 119, 123.1], borderColor: '#64748b', borderDash: [4,3], tension: 0.25, borderWidth: 2 },
+                { label: 'Real (Inflation-Adj.) Index', data: [100, 85, 71, 80, 85, 92, 95, 100, 105, 108.3], borderColor: '#14532d', backgroundColor: 'rgba(20,83,45,0.10)', fill: true, tension: 0.25, borderWidth: 2.5 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { min: 60, max: 135, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
+            }
+          });
+        }
+      } else {
+        const obsLabels = ['#1','#2','#3','#4','#5','#6','#7','#8','#9','#10'];
+        const obsVals = [-2, 1, 3, 4, 5, 6, 7, 8, 9, 135]; // mean = 17.6 (~18), median = 5.5
+        if (isBad) {
+          labChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Reported Average (Mean)'],
+              datasets: [{ label: 'Annual Return (%)', data: [17.6], backgroundColor: '#991b1b', barPercentage: 0.35, borderRadius: 6 }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { min: 0, max: 25, ticks: { callback: v => v + '%' }, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
+            }
+          });
+        } else {
+          labChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: obsLabels,
+              datasets: [
+                { label: 'Individual Outcomes (%)', data: obsVals, backgroundColor: obsVals.map(v => v > 50 ? '#b45309' : '#14532d'), borderRadius: 3 },
+                { label: 'Mean (+17.6%)', data: obsVals.map(() => 17.6), type: 'line', borderColor: '#991b1b', borderDash: [5,4], pointRadius: 0, borderWidth: 2 },
+                { label: 'Median (+5.5%)', data: obsVals.map(() => 5.5), type: 'line', borderColor: '#0f172a', pointRadius: 0, borderWidth: 2 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { min: -10, max: 150, ticks: { callback: v => v + '%' }, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
+            }
+          });
+        }
+      }
+    }
+
+    // Mode buttons
+    const btnM = document.getElementById('btn-misleading');
+    const btnH = document.getElementById('btn-honest');
+    btnM.addEventListener('click', () => {
+      currentMode = 'misleading';
+      btnM.className = 'toggle-misleading px-3.5 py-1.5 rounded-md text-xs font-bold transition-all';
+      btnH.className = 'toggle-off px-3.5 py-1.5 rounded-md text-xs font-bold transition-all';
+      renderLab();
+    });
+    btnH.addEventListener('click', () => {
+      currentMode = 'honest';
+      btnH.className = 'toggle-honest px-3.5 py-1.5 rounded-md text-xs font-bold transition-all';
+      btnM.className = 'toggle-off px-3.5 py-1.5 rounded-md text-xs font-bold transition-all';
+      renderLab();
+    });
+
+    // Demo tabs
+    document.querySelectorAll('[data-demo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentDemo = btn.getAttribute('data-demo');
+        document.querySelectorAll('[data-demo]').forEach(b => b.className = 'demo-tab-inactive px-3.5 py-2 rounded-lg text-xs font-semibold transition-all');
+        btn.className = 'demo-tab-active px-3.5 py-2 rounded-lg text-xs font-semibold transition-all';
+        renderLab();
+      });
+    });
+
+    // ---------------- BS DETECTOR CHECKLIST ----------------
+    const cbs = document.querySelectorAll('.audit-cb');
+    function updateAudit() {
+      const n = Array.from(cbs).filter(c => c.checked).length;
+      document.getElementById('audit-score').textContent = `${n} / 5`;
+      const v = document.getElementById('audit-verdict');
+      if (n === 0) v.textContent = 'Check off items as you review a chart or pitch.';
+      else if (n < 3) v.textContent = 'Keep digging — missing multiple Huff checks leaves room for spin.';
+      else if (n < 5) v.textContent = 'Mostly vetted — verify the remaining check(s) before citing.';
+      else v.textContent = 'Fully vetted — clean enough to trust (or write about).';
+      v.className = 'text-xs font-mono ' + (n === 5 ? 'text-forest font-bold' : (n >= 3 ? 'text-amberDeep' : 'text-slate-500'));
+    }
+    cbs.forEach(c => c.addEventListener('change', updateAudit));
+
+    // ---------------- WORDPRESS EMBED & COPY ----------------
+    const iframeSnippet = `<iframe
+  src="https://<your-host>.pages.dev/how_people_lie_with_statistics.html"
+  title="How People Lie with Statistics"
+  style="width:100%; min-height:1900px; border:0; border-radius:12px;"
+  loading="lazy">
+</iframe>`;
+    document.getElementById('iframe-code').textContent = iframeSnippet;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!')).catch(() => fallback());
+      } else fallback();
+      function fallback() {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(label + ' copied!'); }
+        catch { showToast('Copy blocked in preview browser.'); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.getElementById('copy-iframe-btn').addEventListener('click', () => copyText(iframeSnippet, 'WordPress iframe snippet'));
+    document.getElementById('top-embed-btn').addEventListener('click', () => {
+      document.getElementById('embed-drawer').open = true;
+      copyText(iframeSnippet, 'WordPress iframe snippet');
+    });
+    document.getElementById('copy-full-html-btn').addEventListener('click', () => copyText(document.documentElement.outerHTML, 'Full standalone HTML'));
+
+    // Init
+    renderLab();
+  </script>
+</body>
+</html>
