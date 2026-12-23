@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "source": "live",
+    "updated_utc": "2026-12-23T22:29:29.202445+00:00"
+  },
+  "fhfa_msa_latest": [
+    {
+      "place_id": "10180",
+      "place_name": "Abilene, TX",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 491.18
+    },
+    {
+      "place_id": "10420",
+      "place_name": "Akron, OH",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 335.76
+    },
+    {
+      "place_id": "10500",
+      "place_name": "Albany, GA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 241.49
+    },
+    {
+      "place_id": "10540",
+      "place_name": "Albany, OR",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 726.36
+    },
+    {
+      "place_id": "10580",
+      "place_name": "Albany-Schenectady-Troy, NY",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 345.25
+    },
+    {
+      "place_id": "10740",
+      "place_name": "Albuquerque, NM",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 416.77
+    },
+    {
+      "place_id": "10780",
+      "place_name": "Alexandria, LA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 272.0
+    },
+    {
+      "place_id": "10900",
+      "place_name": "Allentown-Bethlehem-Easton, PA-NJ",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 356.96
+    },
+    {
+      "place_id": "11020",
+      "place_name": "Altoona, PA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 431.73
+    },
+    {
+      "place_id": "11100",
+      "place_name": "Amarillo, TX",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 435.85
+    },
+    {
+      "place_id": "11180",
+      "place_name": "Ames, IA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 407.29
+    },
+    {
+      "place_id": "11200",
+      "place_name": "Amherst Town-Northampton, MA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 431.83
+    },
+    {
+      "place_id": "11244",
+      "place_name": "Anaheim-Santa Ana-Irvine, CA (MSAD)",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 531.29
+    },
+    {
+      "place_id": "11260",
+      "place_name": "Anchorage, AK",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 419.81
+    },
+    {
+      "place_id": "11460",
+      "place_name": "Ann Arbor, MI",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 444.28
+    },
+    {
+      "place_id": "11500",
+      "place_name": "Anniston-Oxford, AL",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 262.24
+    },
+    {
+      "place_id": "11540",
+      "place_name": "Appleton, WI",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 434.04
+    },
+    {
+      "place_id": "11694",
+      "place_name": "Arlington-Alexandria-Reston, VA-WV (MSAD)",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 432.9
+    },
+    {
+      "place_id": "11700",
+      "place_name": "Asheville, NC",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 726.89
+    },
+    {
+      "place_id": "12020",
+      "place_name": "Athens-Clarke County, GA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 521.66
+    },
+    {
+      "place_id": "12054",
+      "place_name": "Atlanta-Sandy Springs-Roswell, GA (MSAD)",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 440.59
+    },
+    {
+      "place_id": "12100",
+      "place_name": "Atlantic City-Hammonton, NJ",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 506.06
+    },
+    {
+      "place_id": "12220",
+      "place_name": "Auburn-Opelika, AL",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 367.0
+    },
+    {
+      "place_id": "12260",
+      "place_name": "Augusta-Richmond County, GA-SC",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 311.02
+    },
+    {
+      "place_id": "12420",
+      "place_name": "Austin-Round Rock-San Marcos, TX",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 677.24
+    },
+    {
+      "place_id": "12540",
+      "place_name": "Bakersfield-Delano, CA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 329.1
+    },
+    {
+      "place_id": "12580",
+      "place_name": "Baltimore-Columbia-Towson, MD",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 377.95
+    },
+    {
+      "place_id": "12620",
+      "place_name": "Bangor, ME",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 356.78
+    },
+    {
+      "place_id": "12700",
+      "place_name": "Barnstable Town, MA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 690.35
+    },
+    {
+      "place_id": "12940",
+      "place_name": "Baton Rouge, LA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 365.53
+    },
+    {
+      "place_id": "12980",
+      "place_name": "Battle Creek, MI",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 343.38
+    },
+    {
+      "place_id": "13020",
+      "place_name": "Bay City, MI",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 363.67
+    },
+    {
+      "place_id": "13140",
+      "place_name": "Beaumont-Port Arthur, TX",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 380.06
+    },
+    {
+      "place_id": "13220",
+      "place_name": "Beckley, WV",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 468.73
+    },
+    {
+      "place_id": "13380",
+      "place_name": "Bellingham, WA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 766.25
+    },
+    {
+      "place_id": "13460",
+      "place_name": "Bend, OR",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 894.85
+    },
+    {
+      "place_id": "13740",
+      "place_name": "Billings, MT",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 585.95
+    },
+    {
+      "place_id": "13780",
+      "place_name": "Binghamton, NY",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 277.02
+    },
+    {
+      "place_id": "13820",
+      "place_name": "Birmingham, AL",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 395.58
+    },
+    {
+      "place_id": "13900",
+      "place_name": "Bismarck, ND",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 502.71
+    },
+    {
+      "place_id": "13980",
+      "place_name": "Blacksburg-Christiansburg-Radford, VA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 462.14
+    },
+    {
+      "place_id": "14010",
+      "place_name": "Bloomington, IL",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 321.81
+    },
+    {
+      "place_id": "14020",
+      "place_name": "Bloomington, IN",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 400.4
+    },
+    {
+      "place_id": "14260",
+      "place_name": "Boise City, ID",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 745.87
+    },
+    {
+      "place_id": "14454",
+      "place_name": "Boston, MA (MSAD)",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 520.85
+    },
+    {
+      "place_id": "14500",
+      "place_name": "Boulder, CO",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 718.17
+    },
+    {
+      "place_id": "14540",
+      "place_name": "Bowling Green, KY",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 349.25
+    },
+    {
+      "place_id": "14580",
+      "place_name": "Bozeman, MT",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 1019.38
+    },
+    {
+      "place_id": "14740",
+      "place_name": "Bremerton-Silverdale-Port Orchard, WA",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 655.27
+    },
+    {
+      "place_id": "14860",
+      "place_name": "Bridgeport-Stamford-Danbury, CT",
+      "yr": 2026,
+      "period": 3,
+      "index_nsa": 371.78
+    }
+  ]
+}
