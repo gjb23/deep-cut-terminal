@@ -31,9 +31,30 @@
     }
   </script>
   <style>
-    body { background-color: #f8f7f4; color: #0f172a; font-family: 'Inter', system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #f8f7f4;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .page-shell {
+      width: 100%;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
     .font-editorial { font-family: 'Newsreader', Georgia, serif; }
+    .hero-title { font-size: clamp(2.15rem, 6vw, 3.65rem); line-height: 1.08; }
     .card-shadow { box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06); }
+    .chart-wrap { position: relative; width: 100%; height: 330px; min-width: 0; }
+    .chart-wrap canvas { max-width: 100% !important; }
     .toggle-misleading { background-color: #991b1b; color: #ffffff; }
     .toggle-honest { background-color: #14532d; color: #ffffff; }
     .toggle-off { background-color: transparent; color: #475569; }
@@ -41,19 +62,39 @@
     .demo-tab-active { background-color: #0f172a; color: #f8f7f4; }
     .demo-tab-inactive { background-color: #ffffff; color: #475569; border: 1px solid #cbd5e1; }
     .demo-tab-inactive:hover { color: #0f172a; border-color: #94a3b8; }
+    .demo-tabs-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .demo-tabs-row button { min-height: 40px; }
     details summary::-webkit-details-marker { display: none; }
+    pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    @media (max-width: 768px) {
+      .page-shell { padding-left: 1rem; padding-right: 1rem; }
+      .site-header-inner { flex-wrap: wrap; height: auto !important; min-height: 56px; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+      .chart-wrap { height: 300px; }
+      .stat-box-responsive { text-align: left !important; width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell { padding-left: 0.875rem; padding-right: 0.875rem; }
+      .chart-wrap { height: 280px; }
+      .mode-toggle-group { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .mode-toggle-group button { min-height: 42px; text-align: center; justify-content: center; }
+      .demo-tabs-row button { flex: 1 1 calc(50% - 0.5rem); font-size: 0.72rem; padding: 0.5rem 0.6rem; }
+      .lab-card-pad { padding: 1.1rem !important; }
+      .header-actions { width: 100%; justify-content: flex-end; }
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <div class="page-shell site-header-inner h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-7 h-7 rounded bg-ink text-paper font-editorial font-bold text-base flex items-center justify-center shrink-0">F</span>
         <span class="font-bold text-sm tracking-tight text-ink truncate">Fractal Inklings &middot; Field Guide</span>
       </div>
-      <div class="flex items-center gap-3 text-xs font-semibold">
+      <div class="header-actions flex items-center flex-wrap gap-2.5 text-xs font-semibold">
         <a href="#lab" class="hidden sm:inline text-slate-600 hover:text-ink transition-colors">Interactive Lab</a>
         <a href="#spotlights" class="hidden sm:inline text-slate-600 hover:text-ink transition-colors">Core Traps</a>
         <a href="#checklist" class="hidden sm:inline text-slate-600 hover:text-ink transition-colors">BS Detector</a>
@@ -64,7 +105,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-14 sm:space-y-20">
+  <main class="page-shell flex-1 py-8 sm:py-14 space-y-12 sm:space-y-20">
 
     <!-- Hero -->
     <section class="space-y-5 max-w-3xl">
@@ -73,7 +114,7 @@
         <span class="w-1 h-1 rounded-full bg-amberDeep"></span>
         <span>garrettjamesblack.net</span>
       </div>
-      <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-ink">
+      <h1 class="font-editorial hero-title font-bold tracking-tight text-ink">
         How People Lie with Statistics
       </h1>
       <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -92,7 +133,7 @@
           <h2 class="font-editorial text-3xl font-bold text-ink mt-1">Same Data. Opposite Story.</h2>
           <p class="text-sm text-slate-600 mt-1">Flip between the misleading framing and the honest framing without changing a single underlying observation.</p>
         </div>
-        <div class="inline-flex items-center bg-slate-200/80 p-1 rounded-lg self-start md:self-auto" role="group" aria-label="Chart framing mode">
+        <div class="mode-toggle-group inline-flex items-center bg-slate-200/80 p-1 rounded-lg self-start md:self-auto" role="group" aria-label="Chart framing mode">
           <button id="btn-misleading" class="toggle-misleading px-3.5 py-1.5 rounded-md text-xs font-bold transition-all">
             Misleading View
           </button>
@@ -103,7 +144,7 @@
       </div>
 
       <!-- 5 Demo Switchers -->
-      <div class="flex flex-wrap gap-2">
+      <div class="demo-tabs-row">
         <button data-demo="axis" class="demo-tab-active px-3 py-2 rounded-lg text-xs font-semibold transition-all">
           1. Truncated Y-Axis
         </button>
@@ -122,7 +163,7 @@
       </div>
 
       <!-- Chart Card -->
-      <div class="bg-white rounded-2xl card-shadow p-5 sm:p-7 space-y-5">
+      <div class="lab-card-pad bg-white rounded-2xl card-shadow p-5 sm:p-7 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -132,17 +173,17 @@
             <h3 id="demo-title" class="font-editorial text-2xl font-bold text-ink"></h3>
             <p id="demo-subtitle" class="text-sm text-slate-600"></p>
           </div>
-          <div id="demo-stat" class="bg-cream rounded-lg px-4 py-2.5 text-right shrink-0">
+          <div id="demo-stat" class="stat-box-responsive bg-cream rounded-lg px-4 py-2.5 text-right shrink-0">
             <div id="demo-stat-label" class="text-[10px] font-mono uppercase tracking-wider text-slate-500"></div>
             <div id="demo-stat-val" class="text-2xl font-bold font-mono text-crimson"></div>
           </div>
         </div>
 
-        <div class="relative h-72 sm:h-80">
+        <div class="chart-wrap">
           <canvas id="labChart"></canvas>
         </div>
 
-        <div id="demo-extra" class="hidden grid sm:grid-cols-3 gap-3 text-xs font-mono"></div>
+        <div id="demo-extra" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono"></div>
 
         <div id="demo-callout" class="rounded-xl p-4 text-sm leading-relaxed border"></div>
       </div>
@@ -155,7 +196,7 @@
         <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-ink mt-1">The Tricks People Miss Most Often</h2>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- Spotlight 1: Seasonality & Start Date -->
         <article class="bg-white rounded-xl border-2 border-slate-200 p-6 space-y-3">
           <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
@@ -218,7 +259,7 @@
         <h2 class="font-editorial text-3xl font-bold text-ink mt-1">Four More Classic Distortions</h2>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-2">
           <div class="text-[11px] font-mono uppercase tracking-wider text-amberDeep font-bold">Ch. 1 &middot; Built-In Bias</div>
           <h3 class="text-lg font-bold text-ink">Survivorship Bias in Samples &amp; Indexes</h3>
