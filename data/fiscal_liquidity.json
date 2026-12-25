@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "live",
-    "updated_utc": "2026-12-24T19:27:02.718648+00:00"
+    "updated_utc": "2026-12-25T19:14:37.262339+00:00"
   },
   "fdic_raw": [
     {
@@ -320,8 +320,8 @@
     }
   ],
   "epu_daily_latest": {
-    "date": "2026-12-23",
-    "value": 703.57
+    "date": "2026-12-24",
+    "value": 399.8
   },
   "nyfed_rde_status": "ok:200",
   "nyfed_gscpi_status": "fallback:`Import python-calamine` failed.  Use pip, conda, or your preferred package management tool to install the python-calamine package."
