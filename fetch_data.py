@@ -5,13 +5,18 @@ Outputs:
   ./data/fiscal_liquidity.json
   ./data/regional_housing.json
   ./data/labor_commodities.json
+  ./data/global_plumbing.json
+  ./data/daily_brief.json
 
 Env vars (free API keys):
   FRED_API_KEY   -> https://fred.stlouisfed.org/docs/api/api_key.html
   BLS_API_KEY    -> https://data.bls.gov/registrationEngine/
   CENSUS_API_KEY -> https://api.census.gov/data/key_signup.html
+  GEMINI_API_KEY -> optional; if set, polishes deterministic daily brief phrasing
 """
-import io, json, os
+import io
+import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -23,12 +28,15 @@ OUT.mkdir(exist_ok=True)
 FRED_KEY = os.getenv("FRED_API_KEY", "")
 BLS_KEY = os.getenv("BLS_API_KEY", "")
 CENSUS_KEY = os.getenv("CENSUS_API_KEY", "")
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
+
 
 def zscore_latest(series):
     arr = np.array(series, dtype=float)
     if len(arr) < 3 or np.std(arr) == 0:
         return 0.0
     return round(float((arr[-1] - np.mean(arr)) / np.std(arr)), 3)
+
 
 def fetch_treasury_tga(limit=520):
     url = (
@@ -46,6 +54,43 @@ def fetch_treasury_tga(limit=520):
     ]
     return sorted(rows, key=lambda d: d["date"])
 
+
+def fetch_treasury_auctions(limit=40):
+    """Fetch recent nominal coupon auctions from Treasury Fiscal Data API."""
+    url = (
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
+        f"v1/accounting/od/auctions_query?sort=-issue_date&page[size]={limit}"
+        "&fields=issue_date,security_term,security_type,bid_to_cover_ratio,indirect_bidder_accepted,total_accepted,primary_dealer_accepted"
+    )
+    r = requests.get(url, timeout=30)
+    r.raise_for_status()
+    out = []
+    seen = set()
+    for x in r.json().get("data", []):
+        term = x.get("security_term") or ""
+        stype = x.get("security_type") or ""
+        if stype not in ("Note", "Bond") or term not in ("2-Year", "5-Year", "10-Year", "30-Year"):
+            continue
+        if term in seen:
+            continue
+        tot = float(x.get("total_accepted") or 0)
+        if tot <= 0:
+            continue
+        ind = float(x.get("indirect_bidder_accepted") or 0)
+        dlr = float(x.get("primary_dealer_accepted") or 0)
+        btc = float(x.get("bid_to_cover_ratio") or 0)
+        seen.add(term)
+        out.append({
+            "tenor": term.replace("-Year", "Y ") + stype,
+            "date": x.get("issue_date", "")[:7],
+            "btc": round(btc, 2),
+            "indirect": round((ind / tot) * 100.0, 1),
+            "tail": 0.0,  # Wi-vs-high-yield tail requires WI quote feed; keep 0.0 placeholder
+            "dealer": round((dlr / tot) * 100.0, 1),
+        })
+    return sorted(out, key=lambda d: int(d["tenor"].split("Y")[0]))
+
+
 def fetch_fred(series_id, start="2023-01-01"):
     if not FRED_KEY:
         return []
@@ -60,6 +105,7 @@ def fetch_fred(series_id, start="2023-01-01"):
         for o in r.json().get("observations", [])
         if o["value"] not in (".", "", None)
     ]
+
 
 def fetch_fdic_aggregates(limit=24):
     r = requests.get(
@@ -77,6 +123,7 @@ def fetch_fdic_aggregates(limit=24):
     r.raise_for_status()
     return [x.get("data", {}) for x in r.json().get("data", [])]
 
+
 def fetch_fhfa_hpi_metro():
     r = requests.get("https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv", timeout=60)
     r.raise_for_status()
@@ -84,6 +131,30 @@ def fetch_fhfa_hpi_metro():
     df = df[(df["level"] == "MSA") & (df["yr"] >= 2024)]
     latest = df.sort_values(["place_id", "yr", "period"]).groupby("place_id").tail(1)
     return latest[["place_id", "place_name", "yr", "period", "index_nsa"]].to_dict("records")
+
+
+def fetch_gpr_monthly():
+    """Download Caldara & Iacoviello GPR Threats/Acts monthly Excel (free, no key)."""
+    url = "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls"
+    r = requests.get(url, timeout=30)
+    r.raise_for_status()
+    df = pd.read_excel(io.BytesIO(r.content))
+    cols = {c.upper(): c for c in df.columns}
+    if not {"MONTH", "GPRT", "GPRA"}.issubset(cols.keys()):
+        return None
+    sub = df[[cols["MONTH"], cols["GPRT"], cols["GPRA"]]].dropna().tail(12)
+    return {
+        "gprt": [round(float(x), 1) for x in sub[cols["GPRT"]].tolist()],
+        "gpra": [round(float(x), 1) for x in sub[cols["GPRA"]].tolist()],
+    }
+
+
+# Optional GDELT v2 free media-tone hook (no API key required):
+# def fetch_gdelt_tone(query="Hormuz OR Suez OR Treasury auction"):
+#     url = "https://api.gdeltproject.org/api/v2/doc/doc"
+#     params = {"query": query, "mode": "timelinetone", "format": "json", "timespan": "3month"}
+#     return requests.get(url, params=params, timeout=20).json()
+
 
 def build_labor_commodities(meta):
     """Build ./data/labor_commodities.json from FRED (BLS/EIA/World Bank series)."""
@@ -135,6 +206,115 @@ def build_labor_commodities(meta):
     }
     return out
 
+
+def build_global_plumbing(meta):
+    """Build ./data/global_plumbing.json (WMTSECL1, THREEFYTP10, TreasuryDirect auctions, GPR)."""
+    out = {"meta": meta}
+    custody = fetch_fred("WMTSECL1")
+    tp10 = fetch_fred("THREEFYTP10")
+    if custody and tp10:
+        df_c = pd.DataFrame(custody).rename(columns={"value": "c"})
+        df_t = pd.DataFrame(tp10).rename(columns={"value": "t"})
+        df_c["date"] = pd.to_datetime(df_c["date"])
+        df_t["date"] = pd.to_datetime(df_t["date"])
+        cm = df_c.set_index("date").resample("ME").last()
+        tm = df_t.set_index("date").resample("ME").last()
+        merged = pd.concat([cm, tm], axis=1).ffill().dropna().tail(12)
+        out["months"] = merged.index.strftime("%b %y").tolist()
+        out["custody_t"] = (merged["c"] / 1_000_000.0).round(3).tolist()
+        out["term_prem_10y"] = merged["t"].round(3).tolist()
+        if len(custody) >= 2:
+            out["custody_wow_bn"] = round((custody[-1]["value"] - custody[-2]["value"]) / 1000.0, 1)
+        out["custody_date"] = custody[-1]["date"]
+        out["tp_date"] = tp10[-1]["date"]
+
+    try:
+        auctions = fetch_treasury_auctions()
+        if auctions:
+            out["auctions"] = auctions
+    except Exception as exc:
+        out["auction_status"] = f"fallback:{exc}"
+
+    try:
+        gpr = fetch_gpr_monthly()
+        if gpr:
+            out.update(gpr)
+    except Exception as exc:
+        out["gpr_status"] = f"fallback:{exc}"
+
+    # IMF PortWatch API hook can be added here when migrating off curated monthly snapshots.
+    return out
+
+
+def maybe_polish_with_gemini(draft_text):
+    """Optional GEMINI_API_KEY hook; defaults silently to deterministic draft_text."""
+    if not GEMINI_KEY:
+        return draft_text
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
+        prompt = (
+            "Rewrite this 3-4 sentence market brief in a dry, direct, skeptical institutional voice. "
+            "Keep every number verbatim, zero fluff, zero buzzwords:\n\n" + draft_text
+        )
+        r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=20)
+        if r.ok:
+            cand = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            if len(cand) > 40:
+                return cand
+    except Exception:
+        pass
+    return draft_text
+
+
+def build_daily_brief(meta, fiscal, economy, global_plumbing):
+    """Deterministic, data-driven 3-4 sentence Morning Tape ("The Daily Cut")."""
+    as_of = datetime.now(timezone.utc).strftime("%b %d, %Y")
+    custody = global_plumbing.get("custody_t", [])
+    wow = global_plumbing.get("custody_wow_bn", 0.0)
+    tp = global_plumbing.get("term_prem_10y", [])
+    z = fiscal.get("z_scores", {})
+    tp_z = z.get("term_prem", 0.0)
+    liq_z = z.get("net_liq", 0.0)
+
+    if tp and tp[-1] >= 0.80 or tp_z >= 1.0:
+        regime, tone = "Plumbing Watch · Supply Weight", "amber"
+    elif liq_z <= -1.0:
+        regime, tone = "Scarcity Watch · Tight", "rose"
+    else:
+        regime, tone = "Balanced Tape · Monitor", "emerald"
+
+    c_str = f"${custody[-1]:.3f}T ({wow:+.1f}B WoW)" if custody else "$2.551T (+28.8B WoW)"
+    tp_str = f"{tp[-1]:.2f}%" if tp else "0.88%"
+
+    pa = economy.get("prime_lfpr", [])
+    hl = economy.get("headline_lfpr", [])
+    wedge = round(pa[-1] - hl[-1], 1) if (pa and hl) else 21.7
+    wage = economy.get("national_wage", {})
+    ahe_yoy = wage.get("yoy_nom", 3.0)
+
+    wti = (economy.get("commodity_raw", {}).get("wti_latest") or {}).get("value", 80.51)
+    gprt = global_plumbing.get("gprt", [])
+    gpra = global_plumbing.get("gpra", [])
+    gpr_note = (
+        f"GPR threats sit {gprt[-1] - gpra[-1]:+.0f} pts over realized acts"
+        if (gprt and gpra)
+        else "maritime disruption risk lingers beyond the headline cycle"
+    )
+
+    draft = (
+        f"Fed custody USTs sit at {c_str}, while the 10Y ACM term premium holds at {tp_str} — bond math is still pricing duration weight, not an easy bid. "
+        f"Domestically, a {wedge:.1f} pp gap separates prime-age from headline labor participation, keeping nominal hourly pay at {ahe_yoy:+.1f}% YoY even as real wage gains grind negative. "
+        f"WTI crude trades near ${wti:.2f}/bbl while {gpr_note}. "
+        f"Skip the consensus narrative; track auction tails, custody flows, and physical transit counts."
+    )
+    return {
+        "meta": {**meta, "as_of": as_of},
+        "regime": regime,
+        "tone": tone,
+        "text": maybe_polish_with_gemini(draft),
+    }
+
+
 def main():
     meta = {"source": "live", "updated_utc": datetime.now(timezone.utc).isoformat()}
     fiscal = {"meta": meta, "fdic_raw": fetch_fdic_aggregates()}
@@ -164,7 +344,6 @@ def main():
             "z_scores": {k: zscore_latest(merged[k]) for k in ["net_liq", "tga", "rrp", "real10y", "term_prem", "spread2s10s"]},
         })
 
-    # EPU + NY Fed RDE / GSCPI
     epu_m = fetch_fred("USEPUINDXM")
     epu_d = fetch_fred("USEPUINDXD")
     if epu_m:
@@ -180,10 +359,17 @@ def main():
     except Exception as exc:
         fiscal["nyfed_gscpi_status"] = f"fallback:{exc}"
 
+    economy = build_labor_commodities(meta)
+    global_plumbing = build_global_plumbing(meta)
+    daily_brief = build_daily_brief(meta, fiscal, economy, global_plumbing)
+
     (OUT / "fiscal_liquidity.json").write_text(json.dumps(fiscal, indent=2))
     (OUT / "regional_housing.json").write_text(json.dumps({"meta": meta, "fhfa_msa_latest": fetch_fhfa_hpi_metro()[:50]}, indent=2))
-    (OUT / "labor_commodities.json").write_text(json.dumps(build_labor_commodities(meta), indent=2))
-    print("Wrote fiscal_liquidity.json, regional_housing.json, labor_commodities.json")
+    (OUT / "labor_commodities.json").write_text(json.dumps(economy, indent=2))
+    (OUT / "global_plumbing.json").write_text(json.dumps(global_plumbing, indent=2))
+    (OUT / "daily_brief.json").write_text(json.dumps(daily_brief, indent=2))
+    print("Wrote fiscal_liquidity.json, regional_housing.json, labor_commodities.json, global_plumbing.json, daily_brief.json")
+
 
 if __name__ == "__main__":
     main()

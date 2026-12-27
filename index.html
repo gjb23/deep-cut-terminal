@@ -9,6 +9,155 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ==================== TAB 5: GLOBAL PLUMBING ==================== -->
+    <section id="view-global" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Global Plumbing &amp; Narrative Divergence</h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            FX official custody balances &rarr; Treasury auctions &rarr; term premia, paired with geopolitical narrative intensity vs. physical maritime chokepoint flows.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-1 rounded whitespace-nowrap">
+            Mixed Verified + Sample
+          </span>
+          <button id="export-global-csv" class="px-3 py-1.5 rounded-lg bg-termCard border border-termBorder hover:border-sky-400/60 text-xs font-mono font-semibold text-sky-300 transition-colors whitespace-nowrap">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Ribbon -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Fed Custody USTs (WMTSECL1)</div>
+          <div id="kpi-custody" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">$2.551T</div>
+          <div id="kpi-custody-sub" class="text-[11px] font-mono text-emerald-400 mt-0.5">+$28.8B WoW &middot; Dec 16, 2026</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y ACM Term Premium</div>
+          <div id="kpi-global-tp" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">0.88%</div>
+          <div id="kpi-global-tp-sub" class="text-[11px] font-mono text-amber-300 mt-0.5">THREEFYTP10 &middot; Dec 18, 2026</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y Indirect Bidder Share</div>
+          <div id="kpi-indirect" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">69.4%</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Illustrative &middot; TreasuryDirect API</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">GPR Threats &minus; Acts Gap</div>
+          <div id="kpi-gpr-gap" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">+48 pts</div>
+          <div class="text-[11px] font-mono text-rose-400 mt-0.5">Headline risk outpacing acts</div>
+        </div>
+      </div>
+
+      <!-- SECTION A: FX BALANCES -> TREASURY AUCTIONS -> FED PATH -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section A &mdash; FX Balances &rarr; Treasury Auctions &rarr; Term Premia</h2>
+          <span class="text-[10px] font-mono text-slate-400">FRED WMTSECL1 &amp; THREEFYTP10 verified Dec 2026; auction rows illustrative until live refresh</span>
+        </div>
+
+        <div class="grid xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-7 panel p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Fed Foreign Official Custody vs. 10Y ACM Term Premium</h3>
+                <p class="text-[11px] text-slate-400">Marketable USTs in custody ($T, left) vs. 10Y term premium (%, right)</p>
+              </div>
+              <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded">Dec 2026 Anchored</span>
+            </div>
+            <div class="relative h-64 sm:h-72"><canvas id="chartCustodyTp"></canvas></div>
+          </div>
+
+          <div class="xl:col-span-5 panel overflow-hidden">
+            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Recent Treasury Auction Digest</span>
+              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Illustrative</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="py-2.5 px-3">Tenor</th>
+                    <th class="py-2.5 px-2 text-right">BTC</th>
+                    <th class="py-2.5 px-2 text-right">Indirect</th>
+                    <th class="py-2.5 px-2 text-right">Tail (bp)</th>
+                    <th class="py-2.5 px-3 text-right">Dealer</th>
+                  </tr>
+                </thead>
+                <tbody id="auction-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+              <p><strong class="text-amber-300">TIC Undercount Caveat:</strong> Fed FEDS Notes (Oct 2025) documents that standard TIC holdings data undercount Cayman-domiciled hedge fund Treasury basis trades by <strong class="text-white">~$1.4T</strong> as of late 2024 — headline foreign demand stats miss leveraged intermediation.</p>
+              <p><strong class="text-sky-300">Empirical Sensitivity:</strong> Ahmed &amp; Rebucci (2022, NBER w30476) find the yield impact of foreign official UST sales is <strong class="text-white">~2&times; larger</strong> than naive OLS estimates (prior literature: 13&ndash;68 bps per $100B). Beltran et al. (2012, Fed IFDP 1041) estimate a <strong class="text-white">1 pp rise</strong> in foreign official share lowers term premia by <strong class="text-white">5&ndash;6 bps</strong> (~17&ndash;20 bps per $100B).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: RESOURCE REROUTING & NARRATIVE ASYMMETRY -->
+      <div class="space-y-3 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section B &mdash; Resource Rerouting &amp; Narrative Asymmetry</h2>
+          <div class="flex items-center bg-termPanel border border-termBorder rounded-lg p-0.5 font-mono text-[10px]" id="choke-toggle-group">
+            <button data-choke="all" class="pill-active px-2 py-1 rounded font-semibold">Composite</button>
+            <button data-choke="hormuz" class="pill-inactive px-2 py-1 rounded font-semibold">Hormuz</button>
+            <button data-choke="suez" class="pill-inactive px-2 py-1 rounded font-semibold">Suez</button>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-7 panel p-4 space-y-3">
+            <div>
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Geopolitical Narrative (GPRT vs. GPRA) vs. Physical Chokepoint Flows</h3>
+              <p class="text-[11px] text-slate-400">Caldara &amp; Iacoviello GPR Threats/Acts index (left) vs. PortWatch transit volume index, 100 = pre-shock baseline (right) &middot; Illustrative shape until live refresh</p>
+            </div>
+            <div class="relative h-64 sm:h-72"><canvas id="chartGprChokepoint"></canvas></div>
+          </div>
+
+          <div class="xl:col-span-5 panel overflow-hidden">
+            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Maritime Chokepoint Stress Monitor</span>
+              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">IMF PortWatch</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="py-2.5 px-3">Chokepoint</th>
+                    <th class="py-2.5 px-2 text-right">Baseline</th>
+                    <th class="py-2.5 px-2 text-right">Current</th>
+                    <th class="py-2.5 px-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="chokepoint-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+              <p><strong class="text-sky-300">Dallas Fed WP 2638 (Oct/Nov 2026):</strong> Reyes-Heroles &amp; Zhou track vessel transits across <strong class="text-white">28 global chokepoints</strong> via IMF PortWatch. A 2-SD maritime disruption raises trade costs ~12%, propagating as an adverse domestic supply shock to U.S. CPI/PPI.</p>
+              <p><strong class="text-rose-300">Nov 2026 Event Study:</strong> Headline risk spikes asymmetrically and fades faster than rerouted shipping insurance. Black Sea network net resilience rebounded <strong class="text-emerald-300">+18.6%</strong> post-reorganization; during the 2026 Hormuz shock, war-risk hull insurance jumped from <strong class="text-white">0.05&ndash;0.07% to 7.5&ndash;10%</strong> while daily transits fell from <strong class="text-white">144 to 5&ndash;14</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Source Strip -->
+      <div class="panel p-3.5 text-[11px] text-slate-400 leading-relaxed">
+        <strong class="text-slate-200">Verified Sources &amp; Empirical References:</strong>
+        FRED <span class="font-mono text-slate-300">WMTSECL1</span> (Dec 16, 2026: $2,551,187M; prior Dec 9: $2,522,420M) &amp;
+        <span class="font-mono text-slate-300">THREEFYTP10</span> (Dec 18, 2026: 0.8779%) &middot;
+        Treasury Fiscal Data <span class="font-mono text-slate-300">auctions_query</span> &middot;
+        Fed FEDS Notes (Oct 2025: Cayman basis trade ~$1.4T TIC undercount) &middot;
+        Ahmed &amp; Rebucci (2022, NBER w30476) &middot;
+        Beltran et al. (2012, Fed IFDP 1041) &middot;
+        Caldara &amp; Iacoviello (2022, AER, GPR/GPRT/GPRA) &middot;
+        Dallas Fed WP 2638 (Reyes-Heroles &amp; Zhou, Oct/Nov 2026) &amp; IMF PortWatch (28 chokepoints).
+      </div>
+    </section>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -76,11 +225,31 @@
         <button id="tab-economy" data-tab="economy" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
           04 REAL ECONOMY
         </button>
+        <button id="tab-global" data-tab="global" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+          05 GLOBAL PLUMBING
+        </button>
       </nav>
     </div>
   </header>
 
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== THE DAILY CUT (MORNING TAPE) ==================== -->
+    <section id="daily-brief-bar" aria-label="The Daily Cut Morning Brief" class="panel px-4 py-3.5 sm:px-5 sm:py-4 border-l-2 border-l-sky-400">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">The Daily Cut</span>
+          <span class="text-slate-600 text-[10px]">&bull;</span>
+          <span id="brief-date" class="font-mono text-[10px] text-slate-400">As of Dec 26, 2026</span>
+        </div>
+        <span id="brief-regime" class="font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 whitespace-nowrap">
+          Plumbing Watch &middot; Transition
+        </span>
+      </div>
+      <p id="brief-text" class="text-[12.5px] sm:text-[13px] text-slate-200 leading-relaxed max-w-[122ch]">
+        Foreign official custody holdings ticked up +$28.8B WoW to $2.551T (WMTSECL1, Dec 16), yet the 10Y ACM term premium pushed to 0.88% — bond math is pricing supply weight, not a calm bid. At home, prime-age labor participation sits at 83.5% against a 61.8% headline rate (a 21.7 pp aging wedge), keeping hourly wages at +3.0% YoY nominal even as real pay runs &minus;0.7%. Meanwhile, energy and metals carry real friction — WTI at $80.51/bbl, Brent at $87.56/bbl, and copper at $5.49/lb — while maritime disruption risk lingers long after headline cycles move on. Ignore the consensus victory lap; watch the auction tails and physical transit counts.
+      </p>
+    </section>
 
     <!-- ==================== TAB 1: FISCAL PLUMBING ==================== -->
     <section id="view-fiscal" class="space-y-5">
@@ -670,13 +839,51 @@
       }
     };
 
+    const SAMPLE_DAILY_BRIEF = {
+      meta: { source: 'fallback', as_of: 'Dec 26, 2026' },
+      regime: 'Plumbing Watch · Transition',
+      tone: 'amber',
+      text: 'Foreign official custody holdings ticked up +$28.8B WoW to $2.551T (WMTSECL1, Dec 16), yet the 10Y ACM term premium pushed to 0.88% — bond math is pricing supply weight, not a calm bid. At home, prime-age labor participation sits at 83.5% against a 61.8% headline rate (a 21.7 pp aging wedge), keeping hourly wages at +3.0% YoY nominal even as real pay runs −0.7%. Meanwhile, energy and metals carry real friction — WTI at $80.51/bbl, Brent at $87.56/bbl, and copper at $5.49/lb — while maritime disruption risk lingers long after headline cycles move on. Ignore the consensus victory lap; watch the auction tails and physical transit counts.'
+    };
+
+    const SAMPLE_GLOBAL = {
+      meta: { source: 'sample', as_of: 'Dec 2026', note: 'WMTSECL1 & THREEFYTP10 verified Dec 2026; historical curve, auctions, GPR & PortWatch series illustrative until fetch_data.py runs.' },
+      months: ['Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'],
+      custody_t: [2.61, 2.59, 2.57, 2.54, 2.52, 2.50, 2.51, 2.49, 2.50, 2.51, 2.522, 2.551],
+      term_prem_10y: [0.58, 0.61, 0.66, 0.70, 0.72, 0.69, 0.74, 0.78, 0.81, 0.80, 0.825, 0.878],
+      custody_wow_bn: 28.8,
+      custody_date: 'Dec 16, 2026',
+      tp_date: 'Dec 18, 2026',
+      auctions: [
+        { tenor: '2Y Note', date: 'Dec 2026', btc: 2.61, indirect: 64.2, tail: -0.4, dealer: 13.8 },
+        { tenor: '5Y Note', date: 'Dec 2026', btc: 2.38, indirect: 67.5, tail: 0.9, dealer: 14.2 },
+        { tenor: '10Y Note', date: 'Dec 2026', btc: 2.47, indirect: 69.4, tail: 1.3, dealer: 12.1 },
+        { tenor: '30Y Bond', date: 'Dec 2026', btc: 2.31, indirect: 61.8, tail: 2.1, dealer: 16.4 }
+      ],
+      gprt: [112, 118, 134, 158, 182, 214, 198, 176, 162, 148, 139, 144],
+      gpra: [88, 91, 97, 112, 145, 168, 152, 128, 109, 98, 92, 96],
+      choke_composite: [100, 99, 96, 91, 83, 74, 72, 76, 80, 84, 86, 87],
+      choke_hormuz: [100, 98, 94, 81, 52, 14, 10, 12, 19, 28, 34, 38],
+      choke_suez: [62, 60, 58, 55, 51, 48, 49, 53, 57, 61, 63, 64],
+      chokepoints: [
+        { name: 'Strait of Hormuz', baseline: '144/day', current: '5–14 peak shock', status: 'Severe', cls: 'text-rose-400' },
+        { name: 'Suez Canal', baseline: '72/day', current: '~64% idx', status: 'Rerouted', cls: 'text-amber-300' },
+        { name: 'Panama Canal', baseline: '36/day', current: '~89% idx', status: 'Normalized', cls: 'text-emerald-400' },
+        { name: 'Black Sea', baseline: 'Net idx', current: '+18.6% resilience', status: 'Adapted', cls: 'text-sky-300' }
+      ]
+    };
+
     const state = {
       fiscal: SAMPLE_FISCAL,
       regional: SAMPLE_REGIONAL,
       economy: SAMPLE_ECONOMY,
       liveFiscal: false,
       liveRegional: false,
-      liveEconomy: false
+      dailyBrief: SAMPLE_DAILY_BRIEF,
+      global: SAMPLE_GLOBAL,
+      liveEconomy: false,
+      liveGlobal: false,
+      liveBrief: false
     };
 
     // ---------------- DYNAMIC LIVE JSON FETCH + FALLBACK ----------------
@@ -715,7 +922,29 @@
         }
       } catch (_) {}
 
-      if (state.liveFiscal || state.liveRegional || state.liveEconomy) {
+      try {
+        const res = await fetch('./data/global_plumbing.json', { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && Array.isArray(j.months) && j.months.length > 0) {
+            state.global = Object.assign({}, SAMPLE_GLOBAL, j);
+            state.liveGlobal = true;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch('./data/daily_brief.json', { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && typeof j.text === 'string' && j.text.length > 20) {
+            state.dailyBrief = j;
+            state.liveBrief = true;
+          }
+        }
+      } catch (_) {}
+
+      if (state.liveFiscal || state.liveRegional || state.liveEconomy || state.liveGlobal || state.liveBrief) {
         const dt = (state.fiscal.meta?.updated_utc || state.fiscal.meta?.as_of || '').slice(0, 10);
         badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 uppercase tracking-wider whitespace-nowrap';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live JSON · ${dt || 'Synced'}`;
@@ -729,6 +958,8 @@
       renderMetroDetail();
       renderAnalytics();
       renderEconomy();
+      renderDailyBrief();
+      renderGlobal();
     }
 
     // ---------------- MATH HELPERS (Z-SCORE, PEARSON CORR) ----------------
@@ -755,7 +986,7 @@
     }
 
     // ---------------- TAB ROUTING ----------------
-    const tabs = ['fiscal', 'regional', 'analytics', 'economy'];
+    const tabs = ['fiscal', 'regional', 'analytics', 'economy', 'global'];
     function switchTab(name) {
       tabs.forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
@@ -766,6 +997,7 @@
       if (name === 'regional') setTimeout(renderMetroDetail, 40);
       if (name === 'analytics') setTimeout(renderAnalytics, 40);
       if (name === 'economy') setTimeout(renderEconomy, 40);
+      if (name === 'global') setTimeout(renderGlobal, 40);
     }
     tabs.forEach(t => document.getElementById('tab-' + t).addEventListener('click', () => switchTab(t)));
 
@@ -1317,6 +1549,153 @@
       e.metro_wages.forEach(w => rows.push(['metro_wage', `"${w.metro}"`, w.ahe, w.yoy, w.mig].join(',')));
       e.commodities.forEach(c => rows.push(['commodity', `"${c.name}"`, c.price, c.yoy, `"${c.signal}"`].join(',')));
       downloadFile('real_economy_labor_commodities.csv', rows.join('\n'), 'text/csv');
+    });
+
+    // ---------------- DAILY BRIEF (THE DAILY CUT) ----------------
+    function renderDailyBrief() {
+      const b = state.dailyBrief || SAMPLE_DAILY_BRIEF;
+      const dtEl = document.getElementById('brief-date');
+      const regEl = document.getElementById('brief-regime');
+      const txtEl = document.getElementById('brief-text');
+      if (dtEl) dtEl.textContent = 'As of ' + (b.meta?.as_of || 'Dec 26, 2026');
+      if (txtEl) txtEl.textContent = b.text;
+      if (regEl) {
+        regEl.textContent = b.regime || 'Plumbing Watch · Transition';
+        const toneMap = {
+          rose: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+          emerald: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+          sky: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
+          amber: 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+        };
+        const cls = toneMap[b.tone] || toneMap.amber;
+        regEl.className = 'font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border whitespace-nowrap ' + cls;
+      }
+    }
+
+    // ---------------- TAB 5: GLOBAL PLUMBING ----------------
+    let chartCustodyTp = null;
+    let chartGprChokepoint = null;
+    let activeChokeMode = 'all';
+
+    function renderGlobal() {
+      const g = state.global || SAMPLE_GLOBAL;
+      const lastCustody = g.custody_t[g.custody_t.length - 1];
+      const lastTp = g.term_prem_10y[g.term_prem_10y.length - 1];
+      const gprGap = g.gprt[g.gprt.length - 1] - g.gpra[g.gpra.length - 1];
+      const tenY = g.auctions.find(a => a.tenor.includes('10Y')) || g.auctions[0];
+
+      document.getElementById('kpi-custody').textContent = '$' + Number(lastCustody).toFixed(3) + 'T';
+      const wowSign = g.custody_wow_bn >= 0 ? '+' : '';
+      document.getElementById('kpi-custody-sub').textContent = `${wowSign}$${Number(g.custody_wow_bn).toFixed(1)}B WoW · ${g.custody_date || 'Dec 16, 2026'}`;
+      document.getElementById('kpi-global-tp').textContent = Number(lastTp).toFixed(2) + '%';
+      document.getElementById('kpi-global-tp-sub').textContent = `THREEFYTP10 · ${g.tp_date || 'Dec 18, 2026'}`;
+      document.getElementById('kpi-indirect').textContent = Number(tenY.indirect).toFixed(1) + '%';
+      document.getElementById('kpi-gpr-gap').textContent = (gprGap >= 0 ? '+' : '') + gprGap + ' pts';
+
+      // Auction table
+      const aBody = document.getElementById('auction-tbody');
+      aBody.innerHTML = g.auctions.map(a => {
+        const tailCls = a.tail > 0.5 ? 'text-rose-400' : (a.tail < 0 ? 'text-emerald-400' : 'text-slate-200');
+        const tailStr = (a.tail > 0 ? '+' : '') + Number(a.tail).toFixed(1);
+        return `<tr>
+          <td class="py-2.5 px-3 text-slate-200 font-semibold">${a.tenor}</td>
+          <td class="py-2.5 px-2 text-right text-slate-300">${Number(a.btc).toFixed(2)}×</td>
+          <td class="py-2.5 px-2 text-right text-sky-300">${Number(a.indirect).toFixed(1)}%</td>
+          <td class="py-2.5 px-2 text-right ${tailCls}">${tailStr}</td>
+          <td class="py-2.5 px-3 text-right text-slate-400">${Number(a.dealer).toFixed(1)}%</td>
+        </tr>`;
+      }).join('');
+
+      // Chokepoint table
+      const cBody = document.getElementById('chokepoint-tbody');
+      cBody.innerHTML = g.chokepoints.map(c => `<tr>
+        <td class="py-2.5 px-3 text-slate-200 font-semibold">${c.name}</td>
+        <td class="py-2.5 px-2 text-right text-slate-400">${c.baseline}</td>
+        <td class="py-2.5 px-2 text-right text-slate-200">${c.current}</td>
+        <td class="py-2.5 px-3 text-right font-semibold ${c.cls}">${c.status}</td>
+      </tr>`).join('');
+
+      // Chart 1: Custody vs Term Premium
+      const ctx1 = document.getElementById('chartCustodyTp');
+      if (ctx1) {
+        if (chartCustodyTp) chartCustodyTp.destroy();
+        chartCustodyTp = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: g.months,
+            datasets: [
+              { label: 'Fed Custody USTs ($T, L)', data: g.custody_t, borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', yAxisID: 'y', tension: 0.25, borderWidth: 2, pointRadius: 2 },
+              { label: '10Y ACM Term Prem. (%, R)', data: g.term_prem_10y, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', yAxisID: 'y1', tension: 0.25, borderWidth: 2, pointRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 10 } } } },
+            scales: {
+              x: { ticks: darkTicks, grid: { display: false } },
+              y: { position: 'left', ticks: darkTicks, grid: darkGrid, title: { display: true, text: '$ Trillions', color: '#64748b', font: { size: 10 } } },
+              y1: { position: 'right', ticks: darkTicks, grid: { drawOnChartArea: false }, title: { display: true, text: '%', color: '#64748b', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // Chart 2: GPR Threats/Acts vs Physical Chokepoint Flows
+      renderGprChokepointChart();
+    }
+
+    function renderGprChokepointChart() {
+      const g = state.global || SAMPLE_GLOBAL;
+      const ctx2 = document.getElementById('chartGprChokepoint');
+      if (!ctx2) return;
+      if (chartGprChokepoint) chartGprChokepoint.destroy();
+      const chokeSeries = activeChokeMode === 'hormuz'
+        ? { label: 'Hormuz Transit Idx (R)', data: g.choke_hormuz, borderColor: '#f43f5e' }
+        : activeChokeMode === 'suez'
+          ? { label: 'Suez Transit Idx (R)', data: g.choke_suez, borderColor: '#f59e0b' }
+          : { label: 'PortWatch Composite Idx (R)', data: g.choke_composite, borderColor: '#10b981' };
+
+      chartGprChokepoint = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: g.months,
+          datasets: [
+            { label: 'GPR Threats (GPRT, L)', data: g.gprt, borderColor: '#38bdf8', yAxisID: 'y', tension: 0.25, borderWidth: 2, pointRadius: 1.5 },
+            { label: 'GPR Acts (GPRA, L)', data: g.gpra, borderColor: '#a78bfa', yAxisID: 'y', tension: 0.25, borderWidth: 1.75, borderDash: [4,3], pointRadius: 1.5 },
+            { label: chokeSeries.label, data: chokeSeries.data, borderColor: chokeSeries.borderColor, yAxisID: 'y1', tension: 0.25, borderWidth: 2.25, pointRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 10 } } } },
+          scales: {
+            x: { ticks: darkTicks, grid: { display: false } },
+            y: { position: 'left', ticks: darkTicks, grid: darkGrid, title: { display: true, text: 'GPR Index', color: '#64748b', font: { size: 10 } } },
+            y1: { position: 'right', min: 0, max: 115, ticks: darkTicks, grid: { drawOnChartArea: false }, title: { display: true, text: 'Transit Idx', color: '#64748b', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('#choke-toggle-group button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeChokeMode = btn.dataset.choke;
+        document.querySelectorAll('#choke-toggle-group button').forEach(b => {
+          b.className = (b.dataset.choke === activeChokeMode ? 'pill-active' : 'pill-inactive') + ' px-2 py-1 rounded font-semibold';
+        });
+        renderGprChokepointChart();
+      });
+    });
+
+    document.getElementById('export-global-csv').addEventListener('click', () => {
+      const g = state.global || SAMPLE_GLOBAL;
+      const rows = ['month,custody_ust_t,term_prem_10y_pct,gprt,gpra,choke_composite,choke_hormuz,choke_suez'];
+      g.months.forEach((m, i) => {
+        rows.push([m, g.custody_t[i], g.term_prem_10y[i], g.gprt[i], g.gpra[i], g.choke_composite[i], g.choke_hormuz[i], g.choke_suez[i]].join(','));
+      });
+      downloadFile('global_plumbing_narrative.csv', rows.join('\n'), 'text/csv');
     });
 
     // ---------------- INIT ----------------
