@@ -1,7 +1,7 @@
 name: Refresh Deep Cut Terminal
 on:
   schedule:
-    - cron: "0 13 * * 1-5"  # Weekdays 13:00 UTC
+    - cron: "0 13 * * 1-5"
   workflow_dispatch:
 
 permissions:

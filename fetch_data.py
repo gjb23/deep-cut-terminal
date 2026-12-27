@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """
-fetch_data.py — Automated Public-Data ETL + Analytics Engine
-Outputs ./data/fiscal_liquidity.json & ./data/regional_housing.json
-including rolling z-scores, correlations, and academic regime flags.
-Zero proprietary or client datasets.
+fetch_data.py — Background public-data ETL for Deep Cut Terminal (gjb23/deep-cut-terminal).
+Outputs:
+  ./data/fiscal_liquidity.json
+  ./data/regional_housing.json
+  ./data/labor_commodities.json
+
+Env vars (free API keys):
+  FRED_API_KEY   -> https://fred.stlouisfed.org/docs/api/api_key.html
+  BLS_API_KEY    -> https://data.bls.gov/registrationEngine/
+  CENSUS_API_KEY -> https://api.census.gov/data/key_signup.html
 """
 import io, json, os
 from datetime import datetime, timezone
@@ -30,7 +36,8 @@ def fetch_treasury_tga(limit=520):
         f"v1/accounting/dts/operating_cash_balance?sort=-record_date&page[size]={limit}"
         "&fields=record_date,account_type,close_today_bal"
     )
-    r = requests.get(url, timeout=30); r.raise_for_status()
+    r = requests.get(url, timeout=30)
+    r.raise_for_status()
     rows = [
         {"date": x["record_date"], "value": float(x["close_today_bal"]) / 1000.0}
         for x in r.json().get("data", [])
@@ -39,7 +46,7 @@ def fetch_treasury_tga(limit=520):
     ]
     return sorted(rows, key=lambda d: d["date"])
 
-def fetch_fred(series_id, start="2021-01-01"):
+def fetch_fred(series_id, start="2023-01-01"):
     if not FRED_KEY:
         return []
     r = requests.get(
@@ -57,8 +64,14 @@ def fetch_fred(series_id, start="2021-01-01"):
 def fetch_fdic_aggregates(limit=24):
     r = requests.get(
         "https://banks.data.fdic.gov/api/financials",
-        params={"filters": "REPDTE:[20230101 TO 20261231]", "fields": "CERT,REPDTE,DEP,DEPDOM,COREDEP,ASSET",
-                "sort_by": "REPDTE", "sort_order": "DESC", "limit": limit, "format": "json"},
+        params={
+            "filters": "REPDTE:[20230101 TO 20261231]",
+            "fields": "CERT,REPDTE,DEP,DEPDOM,COREDEP,ASSET",
+            "sort_by": "REPDTE",
+            "sort_order": "DESC",
+            "limit": limit,
+            "format": "json",
+        },
         timeout=30,
     )
     r.raise_for_status()
@@ -72,41 +85,73 @@ def fetch_fhfa_hpi_metro():
     latest = df.sort_values(["place_id", "yr", "period"]).groupby("place_id").tail(1)
     return latest[["place_id", "place_name", "yr", "period", "index_nsa"]].to_dict("records")
 
-def compute_regimes(df):
-    """Rule-based So-What flags anchored to NY Fed SR 1019, BIS 2026, Acharya et al."""
-    z_nl = zscore_latest(df["net_liq"])
-    z_tp = zscore_latest(df["term_prem"])
-    rrp_last = float(df["rrp"].iloc[-1])
-    liq_flag = "Tightening Buffer / Watch RDE" if (rrp_last < 260 and z_nl < -0.5) else "Ample / Neutral"
-    tp_flag = "Fiscal Term-Premia Elevated" if float(df["term_prem"].iloc[-1]) >= 0.65 else "Anchored Duration"
-    corr_12m = df[["net_liq", "tga", "rrp", "real10y", "term_prem", "spread2s10s"]].tail(12).corr().round(3).to_dict()
-    return {
-        "liquidity_regime": liq_flag,
-        "term_premium_regime": tp_flag,
-        "z_scores": {k: zscore_latest(df[k]) for k in ["net_liq", "tga", "rrp", "real10y", "term_prem", "spread2s10s"]},
-        "corr_12m": corr_12m,
+def build_labor_commodities(meta):
+    """Build ./data/labor_commodities.json from FRED (BLS/EIA/World Bank series)."""
+    palfpr = fetch_fred("LNS11300060")
+    civpart = fetch_fred("CIVPART")
+    jtsjol = fetch_fred("JTSJOL")
+    jtshil = fetch_fred("JTSHIL")
+    jtsqul = fetch_fred("JTSQUL")
+    jtsldl = fetch_fred("JTSLDL")
+    unemp_lvl = fetch_fred("UNEMPLOY")
+    ahe = fetch_fred("CES0500000003")
+    wti = fetch_fred("DCOILWTICO")
+    natgas = fetch_fred("DHHNGSP")
+    copper = fetch_fred("PCOPPUSDM")
+
+    out = {"meta": meta}
+    if palfpr and civpart:
+        df_p = pd.DataFrame(palfpr).rename(columns={"value": "pa"})
+        df_c = pd.DataFrame(civpart).rename(columns={"value": "hl"})
+        df_p["date"] = pd.to_datetime(df_p["date"])
+        df_c["date"] = pd.to_datetime(df_c["date"])
+        m = pd.merge(df_p, df_c, on="date").sort_values("date").tail(12)
+        out["months"] = m["date"].dt.strftime("%Y-%m").tolist()
+        out["prime_lfpr"] = m["pa"].round(1).tolist()
+        out["headline_lfpr"] = m["hl"].round(1).tolist()
+    if jtsjol and unemp_lvl:
+        op_m = jtsjol[-1]["value"] / 1000.0
+        un_m = unemp_lvl[-1]["value"] / 1000.0
+        out["jolts"] = {
+            "period": jtsjol[-1]["date"],
+            "openings": round(op_m, 2),
+            "hires": round((jtshil[-1]["value"] / 1000.0) if jtshil else 0.0, 2),
+            "quits": round((jtsqul[-1]["value"] / 1000.0) if jtsqul else 0.0, 2),
+            "layoffs": round((jtsldl[-1]["value"] / 1000.0) if jtsldl else 0.0, 2),
+            "vu_ratio": round(op_m / un_m, 2) if un_m else 0.0,
+        }
+    if ahe and len(ahe) >= 13:
+        latest_ahe = ahe[-1]["value"]
+        yago_ahe = ahe[-13]["value"]
+        out["national_wage"] = {
+            "as_of": ahe[-1]["date"],
+            "ahe": round(latest_ahe, 2),
+            "yoy_nom": round(((latest_ahe / yago_ahe) - 1.0) * 100.0, 2),
+        }
+    out["commodity_raw"] = {
+        "wti_latest": wti[-1] if wti else None,
+        "natgas_latest": natgas[-1] if natgas else None,
+        "copper_latest": copper[-1] if copper else None,
     }
+    return out
 
 def main():
     meta = {"source": "live", "updated_utc": datetime.now(timezone.utc).isoformat()}
-    # Build monthly aligned frame when FRED_KEY is present
+    fiscal = {"meta": meta, "fdic_raw": fetch_fdic_aggregates()}
     tga = pd.DataFrame(fetch_treasury_tga()).rename(columns={"value": "tga"})
     walcl = pd.DataFrame(fetch_fred("WALCL")).rename(columns={"value": "walcl"})
     rrp = pd.DataFrame(fetch_fred("RRPONTSYD")).rename(columns={"value": "rrp"})
     real10y = pd.DataFrame(fetch_fred("DFII10")).rename(columns={"value": "real10y"})
     tp = pd.DataFrame(fetch_fred("THREEFYTP10")).rename(columns={"value": "term_prem"})
     sp = pd.DataFrame(fetch_fred("T10Y2Y")).rename(columns={"value": "spread2s10s"})
-
-    fiscal = {"meta": meta, "fdic_raw": fetch_fdic_aggregates()}
     if not walcl.empty and not tga.empty and not rrp.empty:
-        # Resample monthly & merge
         frames = []
         for s in [walcl, tga, rrp, real10y, tp, sp]:
             if not s.empty:
                 s["date"] = pd.to_datetime(s["date"])
                 frames.append(s.set_index("date").resample("ME").last())
         merged = pd.concat(frames, axis=1).ffill().dropna().tail(24)
-        merged["walcl"] = merged["walcl"] / 1000.0  # Millions -> Billions
+        merged["walcl"] = merged["walcl"] / 1000.0
         merged["net_liq"] = merged["walcl"] - merged["tga"] - merged["rrp"]
         fiscal.update({
             "labels": merged.index.strftime("%Y-%m").tolist(),
@@ -116,39 +161,29 @@ def main():
             "real10y": merged["real10y"].round(2).tolist(),
             "termPrem": merged["term_prem"].round(2).tolist(),
             "spread2s10s": merged["spread2s10s"].round(2).tolist(),
-            "analytics": compute_regimes(merged),
+            "z_scores": {k: zscore_latest(merged[k]) for k in ["net_liq", "tga", "rrp", "real10y", "term_prem", "spread2s10s"]},
         })
-    # Add Economic Policy Uncertainty (Baker, Bloom & Davis via FRED)
+
+    # EPU + NY Fed RDE / GSCPI
     epu_m = fetch_fred("USEPUINDXM")
     epu_d = fetch_fred("USEPUINDXD")
     if epu_m:
-        fiscal["epu_monthly_raw"] = epu_m[-24:]
+        fiscal["epu"] = [round(x["value"], 2) for x in epu_m[-24:]]
     if epu_d:
         fiscal["epu_daily_latest"] = epu_d[-1]
-
-    # NY Fed RDE & GSCPI (public downloads with graceful fallback)
-    try:
-        rde_r = requests.get("https://www.newyorkfed.org/research/data_indicators", timeout=30)
-        fiscal["nyfed_rde_status"] = f"ok:{rde_r.status_code}"  # Parse published XLS/CSV link on schedule
-    except Exception as exc:
-        fiscal["nyfed_rde_status"] = f"fallback:{exc}"
-
     try:
         gscpi_r = requests.get("https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/downloads/gscpi_data.xlsx", timeout=30)
         if gscpi_r.ok:
-            g_df = pd.read_excel(io.BytesIO(gscpi_r.content), sheet_name="GSCPI Monthly Data", skiprows=4)
-            g_df = g_df.iloc[:, :2].dropna()
+            g_df = pd.read_excel(io.BytesIO(gscpi_r.content), sheet_name="GSCPI Monthly Data", skiprows=4).iloc[:, :2].dropna()
             g_df.columns = ["date", "gscpi"]
             fiscal["gscpi"] = g_df["gscpi"].tail(24).astype(float).round(3).tolist()
-            fiscal["nyfed_gscpi_status"] = "live"
     except Exception as exc:
         fiscal["nyfed_gscpi_status"] = f"fallback:{exc}"
 
     (OUT / "fiscal_liquidity.json").write_text(json.dumps(fiscal, indent=2))
-
-    regional = {"meta": meta, "fhfa_msa_latest": fetch_fhfa_hpi_metro()[:50]}
-    (OUT / "regional_housing.json").write_text(json.dumps(regional, indent=2))
-    print("Wrote data/fiscal_liquidity.json & data/regional_housing.json")
+    (OUT / "regional_housing.json").write_text(json.dumps({"meta": meta, "fhfa_msa_latest": fetch_fhfa_hpi_metro()[:50]}, indent=2))
+    (OUT / "labor_commodities.json").write_text(json.dumps(build_labor_commodities(meta), indent=2))
+    print("Wrote fiscal_liquidity.json, regional_housing.json, labor_commodities.json")
 
 if __name__ == "__main__":
     main()
