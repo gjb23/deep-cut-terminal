@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "live",
-    "updated_utc": "2026-12-27T04:49:11.106479+00:00"
+    "updated_utc": "2026-12-28T23:13:55.542771+00:00"
   },
   "fdic_raw": [
     {
@@ -248,8 +248,33 @@
     185.91
   ],
   "epu_daily_latest": {
-    "date": "2026-12-24",
-    "value": 399.8
+    "date": "2026-12-27",
+    "value": 558.52
   },
-  "nyfed_gscpi_status": "fallback:`Import python-calamine` failed.  Use pip, conda, or your preferred package management tool to install the python-calamine package."
+  "gscpi": [
+    -0.286,
+    -0.193,
+    -0.027,
+    -0.202,
+    -0.256,
+    0.271,
+    0.072,
+    0.014,
+    -0.086,
+    -0.028,
+    -0.083,
+    -0.148,
+    0.55,
+    0.427,
+    0.533,
+    0.642,
+    1.802,
+    1.802,
+    1.201,
+    0.936,
+    1.255,
+    1.345,
+    1.242,
+    1.079
+  ]
 }
