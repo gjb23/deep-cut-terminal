@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "live",
-    "updated_utc": "2026-12-29T20:40:00.166224+00:00"
+    "updated_utc": "2026-12-30T23:21:27.538388+00:00"
   },
   "months": [
     "2025-12",
@@ -49,6 +49,7 @@
     "period": "2026-10-01",
     "openings": 7.74,
     "hires": 5.37,
+    "separations": 5.2,
     "quits": 3.3,
     "layoffs": 1.57,
     "vu_ratio": 1.13
@@ -60,12 +61,12 @@
   },
   "commodity_raw": {
     "wti_latest": {
-      "date": "2026-12-22",
-      "value": 86.64
+      "date": "2026-12-29",
+      "value": 80.9
     },
     "natgas_latest": {
-      "date": "2026-12-22",
-      "value": 2.7
+      "date": "2026-12-29",
+      "value": 2.62
     },
     "copper_latest": {
       "date": "2026-11-01",
