@@ -3,161 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deep Cut Terminal — Fiscal, Regional, Analytics &amp; Real Economy</title>
+  <title>Market Miscellany for Mavens — Public-Data Macro &amp; Yield Cycles</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- ==================== TAB 5: GLOBAL PLUMBING ==================== -->
-    <section id="view-global" class="hidden space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Global Plumbing &amp; Narrative Divergence</h1>
-          <p class="text-xs text-slate-400 mt-0.5">
-            FX official custody balances &rarr; Treasury auctions &rarr; term premia, paired with geopolitical narrative intensity vs. physical maritime chokepoint flows.
-          </p>
-        </div>
-        <div class="flex items-center gap-2 self-start md:self-auto">
-          <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-1 rounded whitespace-nowrap">
-            Mixed Verified + Sample
-          </span>
-          <button id="export-global-csv" class="px-3 py-1.5 rounded-lg bg-termCard border border-termBorder hover:border-sky-400/60 text-xs font-mono font-semibold text-sky-300 transition-colors whitespace-nowrap">
-            Export CSV
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI Ribbon -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="panel p-3.5">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Fed Custody USTs (WMTSECL1)</div>
-          <div id="kpi-custody" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">$2.551T</div>
-          <div id="kpi-custody-sub" class="text-[11px] font-mono text-emerald-400 mt-0.5">+$28.8B WoW &middot; Dec 16, 2026</div>
-        </div>
-        <div class="panel p-3.5">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y ACM Term Premium</div>
-          <div id="kpi-global-tp" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">0.88%</div>
-          <div id="kpi-global-tp-sub" class="text-[11px] font-mono text-amber-300 mt-0.5">THREEFYTP10 &middot; Dec 18, 2026</div>
-        </div>
-        <div class="panel p-3.5">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y Indirect Bidder Share</div>
-          <div id="kpi-indirect" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">69.4%</div>
-          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Illustrative &middot; TreasuryDirect API</div>
-        </div>
-        <div class="panel p-3.5">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">GPR Threats &minus; Acts Gap</div>
-          <div id="kpi-gpr-gap" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">+48 pts</div>
-          <div class="text-[11px] font-mono text-rose-400 mt-0.5">Headline risk outpacing acts</div>
-        </div>
-      </div>
-
-      <!-- SECTION A: FX BALANCES -> TREASURY AUCTIONS -> FED PATH -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section A &mdash; FX Balances &rarr; Treasury Auctions &rarr; Term Premia</h2>
-          <span class="text-[10px] font-mono text-slate-400">FRED WMTSECL1 &amp; THREEFYTP10 verified Dec 2026; auction rows illustrative until live refresh</span>
-        </div>
-
-        <div class="grid xl:grid-cols-12 gap-4 items-start">
-          <div class="xl:col-span-7 panel p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Fed Foreign Official Custody vs. 10Y ACM Term Premium</h3>
-                <p class="text-[11px] text-slate-400">Marketable USTs in custody ($T, left) vs. 10Y term premium (%, right)</p>
-              </div>
-              <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded">Dec 2026 Anchored</span>
-            </div>
-            <div class="relative h-64 sm:h-72"><canvas id="chartCustodyTp"></canvas></div>
-          </div>
-
-          <div class="xl:col-span-5 panel overflow-hidden">
-            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
-              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Recent Treasury Auction Digest</span>
-              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Illustrative</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    <th class="py-2.5 px-3">Tenor</th>
-                    <th class="py-2.5 px-2 text-right">BTC</th>
-                    <th class="py-2.5 px-2 text-right">Indirect</th>
-                    <th class="py-2.5 px-2 text-right">Tail (bp)</th>
-                    <th class="py-2.5 px-3 text-right">Dealer</th>
-                  </tr>
-                </thead>
-                <tbody id="auction-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
-              </table>
-            </div>
-            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
-              <p><strong class="text-amber-300">TIC Undercount Caveat:</strong> Fed FEDS Notes (Oct 2025) documents that standard TIC holdings data undercount Cayman-domiciled hedge fund Treasury basis trades by <strong class="text-white">~$1.4T</strong> as of late 2024 — headline foreign demand stats miss leveraged intermediation.</p>
-              <p><strong class="text-sky-300">Empirical Sensitivity:</strong> Ahmed &amp; Rebucci (2022, NBER w30476) find the yield impact of foreign official UST sales is <strong class="text-white">~2&times; larger</strong> than naive OLS estimates (prior literature: 13&ndash;68 bps per $100B). Beltran et al. (2012, Fed IFDP 1041) estimate a <strong class="text-white">1 pp rise</strong> in foreign official share lowers term premia by <strong class="text-white">5&ndash;6 bps</strong> (~17&ndash;20 bps per $100B).</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION B: RESOURCE REROUTING & NARRATIVE ASYMMETRY -->
-      <div class="space-y-3 pt-1">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section B &mdash; Resource Rerouting &amp; Narrative Asymmetry</h2>
-          <div class="flex items-center bg-termPanel border border-termBorder rounded-lg p-0.5 font-mono text-[10px]" id="choke-toggle-group">
-            <button data-choke="all" class="pill-active px-2 py-1 rounded font-semibold">Composite</button>
-            <button data-choke="hormuz" class="pill-inactive px-2 py-1 rounded font-semibold">Hormuz</button>
-            <button data-choke="suez" class="pill-inactive px-2 py-1 rounded font-semibold">Suez</button>
-          </div>
-        </div>
-
-        <div class="grid xl:grid-cols-12 gap-4 items-start">
-          <div class="xl:col-span-7 panel p-4 space-y-3">
-            <div>
-              <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Geopolitical Narrative (GPRT vs. GPRA) vs. Physical Chokepoint Flows</h3>
-              <p class="text-[11px] text-slate-400">Caldara &amp; Iacoviello GPR Threats/Acts index (left) vs. PortWatch transit volume index, 100 = pre-shock baseline (right) &middot; Illustrative shape until live refresh</p>
-            </div>
-            <div class="relative h-64 sm:h-72"><canvas id="chartGprChokepoint"></canvas></div>
-          </div>
-
-          <div class="xl:col-span-5 panel overflow-hidden">
-            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
-              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Maritime Chokepoint Stress Monitor</span>
-              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">IMF PortWatch</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    <th class="py-2.5 px-3">Chokepoint</th>
-                    <th class="py-2.5 px-2 text-right">Baseline</th>
-                    <th class="py-2.5 px-2 text-right">Current</th>
-                    <th class="py-2.5 px-3 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="chokepoint-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
-              </table>
-            </div>
-            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
-              <p><strong class="text-sky-300">Dallas Fed WP 2638 (Oct/Nov 2026):</strong> Reyes-Heroles &amp; Zhou track vessel transits across <strong class="text-white">28 global chokepoints</strong> via IMF PortWatch. A 2-SD maritime disruption raises trade costs ~12%, propagating as an adverse domestic supply shock to U.S. CPI/PPI.</p>
-              <p><strong class="text-rose-300">Nov 2026 Event Study:</strong> Headline risk spikes asymmetrically and fades faster than rerouted shipping insurance. Black Sea network net resilience rebounded <strong class="text-emerald-300">+18.6%</strong> post-reorganization; during the 2026 Hormuz shock, war-risk hull insurance jumped from <strong class="text-white">0.05&ndash;0.07% to 7.5&ndash;10%</strong> while daily transits fell from <strong class="text-white">144 to 5&ndash;14</strong>.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Verified Source Strip -->
-      <div class="panel p-3.5 text-[11px] text-slate-400 leading-relaxed">
-        <strong class="text-slate-200">Verified Sources &amp; Empirical References:</strong>
-        FRED <span class="font-mono text-slate-300">WMTSECL1</span> (Dec 16, 2026: $2,551,187M; prior Dec 9: $2,522,420M) &amp;
-        <span class="font-mono text-slate-300">THREEFYTP10</span> (Dec 18, 2026: 0.8779%) &middot;
-        Treasury Fiscal Data <span class="font-mono text-slate-300">auctions_query</span> &middot;
-        Fed FEDS Notes (Oct 2025: Cayman basis trade ~$1.4T TIC undercount) &middot;
-        Ahmed &amp; Rebucci (2022, NBER w30476) &middot;
-        Beltran et al. (2012, Fed IFDP 1041) &middot;
-        Caldara &amp; Iacoviello (2022, AER, GPR/GPRT/GPRA) &middot;
-        Dallas Fed WP 2638 (Reyes-Heroles &amp; Zhou, Oct/Nov 2026) &amp; IMF PortWatch (28 chokepoints).
-      </div>
-    </section>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -194,39 +45,53 @@
     ::-webkit-scrollbar-track { background: #090d16; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 640px) {
+      main { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+      .panel { border-radius: 0.5rem; }
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
   <!-- Top Terminal Header -->
   <header class="sticky top-0 z-40 bg-termBg/95 backdrop-blur border-b border-termBorder">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-7 h-7 rounded bg-sky-500/20 border border-sky-400/50 text-sky-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">DC</div>
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="font-bold text-sm tracking-tight text-white truncate">DEEP CUT TERMINAL</span>
-          <span id="data-source-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/35 text-[10px] font-mono text-amber-300 uppercase tracking-wider whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            Sample Snapshot &middot; Dec 2026
-          </span>
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 xl:py-0 xl:h-14 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded bg-sky-500/20 border border-sky-400/50 text-sky-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">MM</div>
+          <div class="flex items-center gap-2 min-w-0 flex-wrap">
+            <span class="font-bold text-xs sm:text-sm tracking-tight text-white truncate">MARKET MISCELLANY FOR MAVENS</span>
+            <span id="data-source-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/35 text-[10px] font-mono text-amber-300 uppercase tracking-wider whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Fallback / Snapshot &middot; Dec 2026
+            </span>
+          </div>
         </div>
+        <a href="https://gjb23.github.io/deep-cut-terminal/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded border border-termBorder hover:border-sky-400/60 text-[10px] font-mono text-slate-300 hover:text-sky-300 transition-colors whitespace-nowrap shrink-0" title="Open standalone terminal in a new tab">
+          Full Screen &#8599;
+        </a>
       </div>
 
-      <nav class="flex items-center gap-1 overflow-x-auto" role="tablist">
-        <button id="tab-fiscal" data-tab="fiscal" class="nav-active border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5 xl:pb-0 -mx-1 px-1" role="tablist" aria-label="Terminal views">
+        <button id="tab-fiscal" data-tab="fiscal" class="nav-active border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
           01 FISCAL
         </button>
-        <button id="tab-regional" data-tab="regional" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+        <button id="tab-regional" data-tab="regional" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
           02 REGIONAL
         </button>
-        <button id="tab-analytics" data-tab="analytics" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+        <button id="tab-analytics" data-tab="analytics" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
           03 ANALYTICS
         </button>
-        <button id="tab-economy" data-tab="economy" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+        <button id="tab-economy" data-tab="economy" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
           04 REAL ECONOMY
         </button>
-        <button id="tab-global" data-tab="global" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap">
+        <button id="tab-global" data-tab="global" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
           05 GLOBAL PLUMBING
+        </button>
+        <button id="tab-cycles" data-tab="cycles" class="nav-inactive border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0">
+          06 YIELD CYCLES
         </button>
       </nav>
     </div>
@@ -235,19 +100,20 @@
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- ==================== THE DAILY CUT (MORNING TAPE) ==================== -->
-    <section id="daily-brief-bar" aria-label="The Daily Cut Morning Brief" class="panel px-4 py-3.5 sm:px-5 sm:py-4 border-l-2 border-l-sky-400">
+    <section id="daily-brief-bar" aria-label="Market Miscellany for Mavens Morning Brief" class="panel px-4 py-3.5 sm:px-5 sm:py-4 border-l-2 border-l-sky-400">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">The Daily Cut</span>
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-400">Morning Tape &middot; Mavens Brief</span>
           <span class="text-slate-600 text-[10px]">&bull;</span>
-          <span id="brief-date" class="font-mono text-[10px] text-slate-400">As of Dec 26, 2026</span>
+          <span id="brief-date" class="font-mono text-[10px] text-slate-400">As of Dec 30, 2026</span>
+          <span data-feed="brief" class="badge-inline text-[9px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded uppercase tracking-wider">Fallback / Snapshot</span>
         </div>
         <span id="brief-regime" class="font-mono text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 whitespace-nowrap">
-          Plumbing Watch &middot; Transition
+          Plumbing Watch &middot; Supply Weight
         </span>
       </div>
       <p id="brief-text" class="text-[12.5px] sm:text-[13px] text-slate-200 leading-relaxed max-w-[122ch]">
-        Foreign official custody holdings ticked up +$28.8B WoW to $2.551T (WMTSECL1, Dec 16), yet the 10Y ACM term premium pushed to 0.88% — bond math is pricing supply weight, not a calm bid. At home, prime-age labor participation sits at 83.5% against a 61.8% headline rate (a 21.7 pp aging wedge), keeping hourly wages at +3.0% YoY nominal even as real pay runs &minus;0.7%. Meanwhile, energy and metals carry real friction — WTI at $80.51/bbl, Brent at $87.56/bbl, and copper at $5.49/lb — while maritime disruption risk lingers long after headline cycles move on. Ignore the consensus victory lap; watch the auction tails and physical transit counts.
+        Foreign central banks added $28.8B to Fed custody last week ($2.551T total, WMTSECL1 Dec 16), and the long end shrugged — 10Y term premia sit at 0.88% (+88 bps, THREEFYTP10 Dec 18) with real yields pinned at 2.86% (DFII10 Dec 22). That isn&rsquo;t panic; it&rsquo;s duration math meeting an impatient ledger. Meanwhile, 83.5% prime-age participation against a 61.8% headline rate leaves a 21.7 pp retirement wedge, holding nominal pay at +3.0% YoY even while real wages run &minus;0.7% and WTI ($80.51), Brent ($87.56), and copper ($5.49/lb) keep physical costs honest. Save the victory laps for TV — check the auction tails and the ship counts.
       </p>
     </section>
 
@@ -257,7 +123,7 @@
         <div>
           <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Fiscal &amp; Liquidity Plumbing</h1>
           <p class="text-xs text-slate-400 mt-0.5">
-            Treasury liquidity, yield curve/term premia, and bank funding mix. Latest FRED curve &amp; fiscal KPI anchors verified Dec 16, 2026.
+            Where Treasury cash goes, who actually absorbs the duration, and how banks fund the gap. Latest FRED anchors verified Dec 2026.
           </p>
         </div>
         <div class="flex items-center gap-2 self-start md:self-auto">
@@ -297,8 +163,8 @@
         </div>
         <div class="panel p-3.5 space-y-1">
           <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Term Prem. (10Y)</div>
-          <div id="kpi-tp" class="text-xl font-bold font-mono text-amber-400 tabular-nums">+85 bps</div>
-          <div class="text-[10px] font-mono text-emerald-300">THREEFYTP10</div>
+          <div id="kpi-tp" class="text-xl font-bold font-mono text-amber-400 tabular-nums">+88 bps</div>
+          <div id="kpi-tp-sub" class="text-[10px] font-mono text-emerald-300">THREEFYTP10 &middot; Dec 18, 2026</div>
         </div>
         <div class="panel p-3.5 space-y-1">
           <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">FY26 Fed Interest</div>
@@ -315,7 +181,7 @@
               <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Net Liquidity Proxy vs. Fed Balance Sheet</h2>
               <p class="text-[11px] text-slate-400">$ Billions &middot; Formula: WALCL &minus; TGA &minus; ON RRP</p>
             </div>
-            <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Sample</span>
+            <span data-feed="fiscal" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Fallback / Snapshot</span>
           </div>
           <div class="relative h-64"><canvas id="chartNetLiq"></canvas></div>
         </div>
@@ -326,7 +192,7 @@
               <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">TGA Balance vs. ON RRP Facility</h2>
               <p class="text-[11px] text-slate-400">$ Billions &middot; Treasury cash drains vs. reverse-repo buffer</p>
             </div>
-            <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Sample</span>
+            <span data-feed="fiscal" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Fallback / Snapshot</span>
           </div>
           <div class="relative h-64"><canvas id="chartTgaRrp"></canvas></div>
         </div>
@@ -348,7 +214,7 @@
               <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">FDIC Bank Funding Mix &amp; Deposit Beta</h2>
               <p class="text-[11px] text-slate-400">Liability Share (%) vs. Cumulative Deposit Beta (%)</p>
             </div>
-            <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Sample</span>
+            <span data-feed="fiscal" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Fallback / Snapshot</span>
           </div>
           <div class="relative h-64"><canvas id="chartFdic"></canvas></div>
         </div>
@@ -448,7 +314,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Leading &amp; Uncertainty Signals (EPU &middot; NY Fed RDE &middot; GSCPI)</h2>
-              <span class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Historical: Sample &middot; EPU Anchors Verified</span>
+              <span data-feed="fiscal" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Fallback / Snapshot &middot; Historical &middot; EPU Anchors Verified</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-0.5">Economic Policy Uncertainty (Baker-Bloom-Davis), Reserve Demand Elasticity scarcity zone, and Global Supply Chain Pressure Index.</p>
           </div>
@@ -690,7 +556,7 @@
           </div>
           <div class="relative h-64"><canvas id="chartWages"></canvas></div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
-            National private-sector pay averaged <strong class="text-white">$38.10/hr (+3.0% YoY nominal; &minus;0.7% real)</strong> in Nov 2026. Dispersion across high-migration vs. high-cost metros drives localized services inflation even as national hiring cools (3M avg payrolls: +47k).
+            National private pay averaged <strong class="text-white">$38.10/hr (+3.0% YoY nominal; &minus;0.7% real)</strong> in Nov 2026 — a polite way of saying paychecks are running on a treadmill. Regional dispersion does the real mischief: high-migration metros keep services prices sticky even while national hiring cools (3M avg payrolls: +47k).
           </p>
         </div>
       </div>
@@ -742,7 +608,330 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 5: GLOBAL PLUMBING ==================== -->
+    <section id="view-global" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Global Plumbing &amp; Narrative Divergence</h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            FX official custody balances &rarr; Treasury auctions &rarr; term premia, paired with geopolitical narrative intensity vs. physical maritime chokepoint flows.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <span data-feed="global" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-1 rounded whitespace-nowrap">
+            Fallback / Snapshot
+          </span>
+          <button id="export-global-csv" class="px-3 py-1.5 rounded-lg bg-termCard border border-termBorder hover:border-sky-400/60 text-xs font-mono font-semibold text-sky-300 transition-colors whitespace-nowrap">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Ribbon -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Fed Custody USTs (WMTSECL1)</div>
+          <div id="kpi-custody" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">$2.551T</div>
+          <div id="kpi-custody-sub" class="text-[11px] font-mono text-emerald-400 mt-0.5">+$28.8B WoW &middot; Dec 16, 2026</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y ACM Term Premium</div>
+          <div id="kpi-global-tp" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">0.88% (+88 bps)</div>
+          <div id="kpi-global-tp-sub" class="text-[11px] font-mono text-amber-300 mt-0.5">THREEFYTP10 &middot; Dec 18, 2026</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">10Y Indirect Bidder Share</div>
+          <div id="kpi-indirect" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">69.4%</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">Illustrative &middot; TreasuryDirect API</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">GPR Threats &minus; Acts Gap</div>
+          <div id="kpi-gpr-gap" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">+48 pts</div>
+          <div class="text-[11px] font-mono text-rose-400 mt-0.5">Headline risk outpacing acts</div>
+        </div>
+      </div>
+
+      <!-- SECTION A: FX BALANCES -> TREASURY AUCTIONS -> FED PATH -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section A &mdash; FX Balances &rarr; Treasury Auctions &rarr; Term Premia</h2>
+          <span class="text-[10px] font-mono text-slate-400">FRED WMTSECL1 &amp; THREEFYTP10 verified Dec 2026; auction rows illustrative until live refresh</span>
+        </div>
+
+        <div class="grid xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-7 panel p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Fed Foreign Official Custody vs. 10Y ACM Term Premium</h3>
+                <p class="text-[11px] text-slate-400">Marketable USTs in custody ($T, left) vs. 10Y term premium (%, right)</p>
+              </div>
+              <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded">Dec 2026 Anchored</span>
+            </div>
+            <div class="relative h-64 sm:h-72"><canvas id="chartCustodyTp"></canvas></div>
+          </div>
+
+          <div class="xl:col-span-5 panel overflow-hidden">
+            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Recent Treasury Auction Digest</span>
+              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">Illustrative</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="py-2.5 px-3">Tenor</th>
+                    <th class="py-2.5 px-2 text-right">BTC</th>
+                    <th class="py-2.5 px-2 text-right">Indirect</th>
+                    <th class="py-2.5 px-2 text-right">Tail (bp)</th>
+                    <th class="py-2.5 px-3 text-right">Dealer</th>
+                  </tr>
+                </thead>
+                <tbody id="auction-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+              <p><strong class="text-amber-300">Mind the Blind Spot (TIC):</strong> Fed FEDS Notes (Oct 2025) flags that standard TIC tables undercount Cayman hedge-fund Treasury basis trades by roughly <strong class="text-white">~$1.4T</strong> as of late 2024. Treating headline foreign-demand lines as clean official buying is like grading a bridge by counting only the paint.</p>
+              <p><strong class="text-sky-300">Price Elasticity:</strong> Naive regressions flatter the market&rsquo;s shock absorbers. Ahmed &amp; Rebucci (2022, NBER w30476) put the yield hit from foreign official UST sales at <strong class="text-white">~2&times; naive OLS</strong> (prior work: 13&ndash;68 bps per $100B); Beltran et al. (2012, Fed IFDP 1041) estimate each <strong class="text-white">1 pp</strong> rise in foreign official share trims term premia by <strong class="text-white">5&ndash;6 bps</strong> (~17&ndash;20 bps per $100B).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: RESOURCE REROUTING & NARRATIVE ASYMMETRY -->
+      <div class="space-y-3 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">Section B &mdash; Resource Rerouting &amp; Narrative Asymmetry</h2>
+          <div class="flex items-center bg-termPanel border border-termBorder rounded-lg p-0.5 font-mono text-[10px]" id="choke-toggle-group">
+            <button data-choke="all" class="pill-active px-2 py-1 rounded font-semibold">Composite</button>
+            <button data-choke="hormuz" class="pill-inactive px-2 py-1 rounded font-semibold">Hormuz</button>
+            <button data-choke="suez" class="pill-inactive px-2 py-1 rounded font-semibold">Suez</button>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-12 gap-4 items-start">
+          <div class="xl:col-span-7 panel p-4 space-y-3">
+            <div>
+              <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-white">Geopolitical Narrative (GPRT vs. GPRA) vs. Physical Chokepoint Flows</h3>
+              <p class="text-[11px] text-slate-400">Caldara &amp; Iacoviello GPR Threats/Acts index (left) vs. PortWatch transit volume index, 100 = pre-shock baseline (right) &middot; Illustrative shape until live refresh</p>
+            </div>
+            <div class="relative h-64 sm:h-72"><canvas id="chartGprChokepoint"></canvas></div>
+          </div>
+
+          <div class="xl:col-span-5 panel overflow-hidden">
+            <div class="px-4 py-3 bg-termCard border-b border-termBorder flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Maritime Chokepoint Stress Monitor</span>
+              <span class="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">IMF PortWatch</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <th class="py-2.5 px-3">Chokepoint</th>
+                    <th class="py-2.5 px-2 text-right">Baseline</th>
+                    <th class="py-2.5 px-2 text-right">Current</th>
+                    <th class="py-2.5 px-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="chokepoint-tbody" class="divide-y divide-termBorder/60 font-mono tabular-nums"></tbody>
+              </table>
+            </div>
+            <div class="p-3.5 border-t border-termBorder text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+              <p><strong class="text-sky-300">Dallas Fed WP 2638 (Oct/Nov 2026):</strong> Using IMF PortWatch satellite tracks across <strong class="text-white">28 chokepoints</strong>, Reyes-Heroles &amp; Zhou show a 2-SD bottleneck lifts trade costs ~12% — a slow tax that leaks straight into U.S. CPI and PPI long after the cable chyrons change.</p>
+              <p><strong class="text-rose-300">Headlines Fade; Underwriters Don&rsquo;t:</strong> Media attention burns out faster than hull insurance reprices. In the Nov 2026 chokepoint study, Black Sea net network resilience rebuilt <strong class="text-emerald-300">+18.6%</strong> after rerouting; during the 2026 Hormuz shock, war-risk hull rates leaped from <strong class="text-white">0.05&ndash;0.07% to 7.5&ndash;10%</strong> while daily transits collapsed from <strong class="text-white">144 to 5&ndash;14</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Source Strip -->
+      <div class="panel p-3.5 text-[11px] text-slate-400 leading-relaxed">
+        <strong class="text-slate-200">Verified Sources &amp; Empirical References:</strong>
+        FRED <span class="font-mono text-slate-300">WMTSECL1</span> (Dec 16, 2026: $2,551,187M; prior Dec 9: $2,522,420M),
+        <span class="font-mono text-slate-300">THREEFYTP10</span> (Dec 18, 2026: 0.8779% / +88 bps), &amp;
+        <span class="font-mono text-slate-300">DFII10</span> (Dec 22, 2026: 2.86%; Dec 24: 2.87%) &middot;
+        Treasury Fiscal Data <span class="font-mono text-slate-300">auctions_query</span> &middot;
+        Fed FEDS Notes (Oct 2025: Cayman basis trade ~$1.4T TIC undercount) &middot;
+        Ahmed &amp; Rebucci (2022, NBER w30476) &middot;
+        Beltran et al. (2012, Fed IFDP 1041) &middot;
+        Caldara &amp; Iacoviello (2022, AER, GPR/GPRT/GPRA) &middot;
+        Dallas Fed WP 2638 (Reyes-Heroles &amp; Zhou, Oct/Nov 2026) &amp; IMF PortWatch (28 chokepoints).
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SECULAR BOND YIELD CYCLES ==================== -->
+    <section id="view-cycles" class="hidden space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Secular Bond Yield Cycles (1940&ndash;2026)</h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Eighty-six years of 10Y rates, the papers that actually matter, and an unsentimental check on what breaks this cycle — or extends it.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <span data-feed="cycles" class="badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-1 rounded whitespace-nowrap">
+            Fallback / Snapshot
+          </span>
+          <button id="export-cycles-csv" class="px-3 py-1.5 rounded-lg bg-termCard border border-termBorder hover:border-sky-400/60 text-xs font-mono font-semibold text-sky-300 transition-colors whitespace-nowrap">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Ribbon -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">1981 Secular Peak</div>
+          <div class="text-xl sm:text-2xl font-mono font-bold text-rose-400 mt-1 tabular-nums">15.84%</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">DGS10 Sep 30, 1981 &middot; 15.32% avg</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">2020 Secular Trough</div>
+          <div class="text-xl sm:text-2xl font-mono font-bold text-sky-400 mt-1 tabular-nums">0.52%</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">DGS10 daily low &middot; Aug 2020</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Current 10Y (DGS10)</div>
+          <div id="kpi-cycles-now" class="text-xl sm:text-2xl font-mono font-bold text-amber-300 mt-1 tabular-nums">5.04%</div>
+          <div id="kpi-cycles-sub" class="text-[11px] font-mono text-emerald-400 mt-0.5">FRED &middot; Dec 28, 2026</div>
+        </div>
+        <div class="panel p-3.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Off 2020 Trough</div>
+          <div id="kpi-cycles-offlow" class="text-xl sm:text-2xl font-mono font-bold text-white mt-1 tabular-nums">+4.52 pp</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">&minus;10.80 pp vs. 1981 peak</div>
+        </div>
+      </div>
+
+      <!-- Main Secular Timeline Chart -->
+      <div class="panel p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">US 10-Year Treasury Yield &amp; Policy Regimes (1940&ndash;2026)</h2>
+            <p class="text-[11px] text-slate-400">Pre-1953 points use historical benchmark / WWII YCC cap proxies (Shiller &amp; NY Fed SR 913); 1953+ anchored to FRED <span class="font-mono">GS10 / DGS10</span>.</p>
+          </div>
+          <div class="flex flex-wrap items-center bg-termPanel border border-termBorder rounded-lg p-0.5 font-mono text-[10px]" id="cycle-range-group">
+            <button data-range="all" class="pill-active px-2 py-1 rounded font-semibold whitespace-nowrap">1940&ndash;2026</button>
+            <button data-range="rise" class="pill-inactive px-2 py-1 rounded font-semibold whitespace-nowrap">1940&ndash;1981</button>
+            <button data-range="fall" class="pill-inactive px-2 py-1 rounded font-semibold whitespace-nowrap">1981&ndash;2020</button>
+            <button data-range="post20" class="pill-inactive px-2 py-1 rounded font-semibold whitespace-nowrap">2020&ndash;2026</button>
+          </div>
+        </div>
+        <div class="relative h-72 sm:h-80"><canvas id="chartYieldCycles"></canvas></div>
+      </div>
+
+      <!-- Regime Summary Table -->
+      <div class="panel overflow-hidden">
+        <div class="px-4 py-3 bg-termCard border-b border-termBorder flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-white">Major 20&ndash;40 Year US Yield Regimes</span>
+          <span class="text-[10px] font-mono text-slate-400">Key turning points &amp; policy anchors</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-termBorder font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-3.5">Era / Regime</th>
+                <th class="py-2.5 px-2.5">10Y Range</th>
+                <th class="py-2.5 px-2.5">Monetary / Fiscal Anchor</th>
+                <th class="py-2.5 px-3.5">Real-Rate Mechanism</th>
+              </tr>
+            </thead>
+            <tbody id="cycles-regime-tbody" class="divide-y divide-termBorder/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Four Analytical Pillars (2x2 on Desktop, 1-Col on Mobile) -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- Pillar 1: Academic Literature -->
+        <div class="panel p-4 space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">01 &middot; Academic Literature</h3>
+          <ul class="space-y-2 text-[11.5px] text-slate-300 leading-relaxed">
+            <li><strong class="text-white">Schmelzing (2020, BoE SWP 845):</strong> 800-year dataset (1311&ndash;2018) finds a <em>suprasecular</em> decline in global real rates (~1&ndash;2 bps/yr trend), with WWII 1945 marking an all-time nadir (&minus;10.4% global real).</li>
+            <li><strong class="text-white">Goodhart &amp; Pradhan (2020):</strong> <em>The Great Demographic Reversal</em> argues shrinking working-age cohorts in China and advanced economies flip the 1980&ndash;2020 disinflationary labor shock into upward wage and rate pressure.</li>
+            <li><strong class="text-white">Rachel &amp; Summers (2019, BPEA):</strong> Estimate expanded public debt and old-age entitlements pushed equilibrium real rates <strong class="text-white">up &gt;3.2 pp</strong> since the 1970s — masking an even steeper private-sector secular stagnation drag.</li>
+            <li><strong class="text-white">Carvalho, Ferrero &amp; Nechio (2016, EER / FRBSF WP):</strong> Rising longevity raises precautionary savings (lowering <em>r*</em>), while slower population growth raises capital-to-labor ratios — offset later by higher retiree dependency ratios.</li>
+            <li><strong class="text-white">Reinhart &amp; Sbrancia (2015, Econ. Policy / IMF WP 15/7):</strong> Financial repression across 1945&ndash;1980 liquidated WWII debt via negative real rates, saving <strong class="text-white">1%&ndash;5% of GDP/yr</strong> in interest across a 12-country sample.</li>
+            <li><strong class="text-white">Blanchard (2019, AER):</strong> Shows <em>r &lt; g</em> was historically common in the US post-1950 — lowering rollover costs — but flags <strong class="text-amber-300">multiple equilibria</strong> risk if investors demand a risk premium on debt.</li>
+          </ul>
+        </div>
+
+        <!-- Pillar 2: Demographic Drivers -->
+        <div class="panel p-4 space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">02 &middot; Demographic Drivers</h3>
+          <p class="text-[11.5px] text-slate-300 leading-relaxed">
+            Demographics are boring on a Monday morning and decisive over a generation. Two quiet forces tug in opposite directions:
+          </p>
+          <ul class="space-y-2 text-[11.5px] text-slate-300 leading-relaxed">
+            <li><strong class="text-white">Savings Glut (1985&ndash;2019):</strong> Baby-boomers entering peak earning/saving years plus rapid East Asian labor integration expanded global savings relative to productive capital investment, crushing term premia and <em>r*</em>.</li>
+            <li><strong class="text-white">Dependency-Ratio Inflection (2020s+):</strong> Rising 65+/15&ndash;64 ratios shift cohorts from net savers to net consumers (and healthcare/Social Security claimants), tightening labor supply and fiscal primary balances.</li>
+            <li><strong class="text-white">Terminal Tie-Back (Aging Wedge):</strong> On Tab 04, US prime-age LFPR (25&ndash;54) stands at <strong id="cycles-palfpr" class="text-sky-300">83.5%</strong> vs. headline 16+ LFPR at <strong id="cycles-lfpr" class="text-amber-300">61.8%</strong> — a <strong id="cycles-wedge" class="text-white">21.7 pp</strong> structural wedge reflecting retirement drag rather than cyclical slack.</li>
+          </ul>
+        </div>
+
+        <!-- Pillar 3: Fiscal Policy Evolutions -->
+        <div class="panel p-4 space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">03 &middot; Fiscal Policy Evolutions</h3>
+          <ul class="space-y-2 text-[11.5px] text-slate-300 leading-relaxed">
+            <li><strong class="text-white">1942&ndash;1951 (WWII YCC):</strong> Treasury-Fed peg capped long bonds at <strong class="text-white">2.50%</strong> and T-bills at <strong class="text-white">0.375%</strong> while federal debt swelled from $58B to $276B, liquidated via post-war growth and financial repression.</li>
+            <li><strong class="text-white">1965&ndash;1981 (Guns &amp; Butter + Shocks):</strong> Vietnam + Great Society outlays layered onto 1970s energy shocks unanchored inflation expectations, culminating in Volcker&rsquo;s policy break and the 15.84% peak.</li>
+            <li><strong class="text-white">1982&ndash;2019 (Disinflation &amp; QE/ZIRP):</strong> Independent central banking, globalization, and post-GFC balance-sheet expansion compressed term premia near or below zero.</li>
+            <li><strong class="text-white">2020&ndash;2026 (Deficits + Interest Spiral):</strong> Persistent primary deficits at low unemployment combined with <strong class="text-rose-400">$1.36T FY26 federal interest (FYOINT)</strong> push duration supply against a smaller marginal official buyer base (Tab 05).</li>
+          </ul>
+        </div>
+
+        <!-- Pillar 4: Current Political & Structural Trends (Neutral Test) -->
+        <div class="panel p-4 space-y-2.5">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-rose-400">04 &middot; Current Trends: Neutral Analytical Test</h3>
+          <p class="text-[11px] text-slate-400">No partisan jerseys here — just ledger tests. These are the concrete signals that keep the cycle climbing versus breaking back down.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="border-b border-termBorder font-mono text-[9.5px] uppercase tracking-wider text-slate-400">
+                  <th class="py-1.5 pr-2">Reinforces Rising-Yield Cycle</th>
+                  <th class="py-1.5 pl-2">Breaks Back Lower</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-termBorder/50 text-slate-300 align-top">
+                <tr>
+                  <td class="py-2 pr-2">Sticky entitlement &amp; defense outlays keep primary deficits elevated</td>
+                  <td class="py-2 pl-2">Credible multi-year fiscal consolidation bends net issuance trajectory</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2">Tariffs, reshoring &amp; industrial policy raise capital intensity and goods costs</td>
+                  <td class="py-2 pl-2">Broad productivity jump offsets labor scarcity &amp; tariff pass-through</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2">Debt-rollover friction lifts 10Y term premia &gt;100 bps (`THREEFYTP10`)</td>
+                  <td class="py-2 pl-2">Policy return to explicit financial repression / YCC / QE caps long yields</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2"><strong class="text-amber-300">Watch:</strong> Auction tails &gt;2 bp, `DFII10` &gt;3.0%, falling custody share</td>
+                  <td class="py-2 pl-2"><strong class="text-sky-300">Watch:</strong> Real growth contraction, `DGS10` &lt;4.0%, falling breakevens</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verified Source Strip -->
+      <div class="panel p-3.5 text-[11px] text-slate-400 leading-relaxed">
+        <strong class="text-slate-200">Verified Sources &amp; Historical Benchmarks:</strong>
+        FRED <span class="font-mono text-slate-300">DGS10</span> (Sep 30, 1981 peak: 15.84%; Aug 2020 trough: 0.52%; Dec 28, 2026: 5.04%) &amp;
+        <span class="font-mono text-slate-300">GS10</span> (monthly from Apr 1953; Sep 1981 avg: 15.32%) &middot;
+        NY Fed SR 913 (Feb 2020) &amp; Chicago Fed EP (2021): 1942&ndash;1951 WWII YCC (0.375% bill peg / 2.50% long-bond cap) &middot;
+        Schmelzing (2020, BoE SWP 845) &middot; Goodhart &amp; Pradhan (2020) &middot; Rachel &amp; Summers (2019, BPEA) &middot;
+        Carvalho, Ferrero &amp; Nechio (2016, EER / FRBSF WP 2016-05) &middot; Reinhart &amp; Sbrancia (2015, IMF WP 15/7) &middot; Blanchard (2019, AER).
+      </div>
+    </section>
+
   </main>
+
+  <footer class="border-t border-termBorder bg-termBg/90 mt-6">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+      <div><strong class="text-slate-300">Market Miscellany for Mavens</strong> &middot; Public-Data Macro Terminal</div>
+      <div class="text-center sm:text-right">FRED &middot; US Treasury Fiscal Data &middot; BLS &middot; Census &middot; FHFA &middot; FDIC &middot; IMF PortWatch</div>
+    </div>
+  </footer>
 
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-sky-600 text-white text-xs font-mono font-semibold px-4 py-2 rounded-lg shadow-xl"></div>
 
@@ -755,6 +944,19 @@
 
   <script>
     // ---------------- DEFAULT EMBEDDED SNAPSHOT (FALLBACK) ----------------
+    // ---------------- CANONICAL VERIFIED ANCHORS (SINGLE SOURCE OF TRUTH) ----------------
+    const CANONICAL_ANCHORS = {
+      dfii10_pct: 2.86,           // FRED DFII10, Dec 22, 2026 (Dec 24: 2.87%)
+      dfii10_date: 'Dec 22, 2026',
+      threefytp10_pct: 0.878,     // FRED THREEFYTP10, Dec 18, 2026 (0.8779% exact / +88 bps)
+      threefytp10_date: 'Dec 18, 2026',
+      wmtsecl1_t: 2.551,          // FRED WMTSECL1, Dec 16, 2026 ($2,551,187M)
+      wmtsecl1_wow_bn: 28.8,      // WoW vs Dec 9 ($2,522,420M)
+      wmtsecl1_date: 'Dec 16, 2026',
+      dgs10_pct: 5.04,            // FRED DGS10, Dec 28, 2026
+      dgs10_date: 'Dec 28, 2026'
+    };
+
     const SAMPLE_FISCAL = {
       meta: { source: 'sample', as_of: '2026-12-16 (Sample + FRED Tape Anchors)' },
       labels: [
@@ -766,9 +968,9 @@
       walcl: [7150,7110,7080,7045,7020,6990,6965,6940,6915,6895,6870,6850,6835,6820,6810,6805,6800,6795,6790,6788,6785,6783,6781,6780],
       tga:   [720,680,590,810,760,790,740,700,820,780,750,720,690,640,710,850,780,760,730,695,785,765,750,740],
       rrp:   [310,290,265,245,240,260,250,235,240,225,220,245,215,210,205,200,215,230,220,210,225,218,215,220],
-      real10y: [1.98,1.94,1.96,2.05,2.10,2.08,2.15,2.19,2.24,2.30,2.38,2.42,2.46,2.49,2.52,2.55,2.58,2.61,2.64,2.66,2.69,2.72,2.75,2.78],
+      real10y: [1.98,1.94,1.96,2.05,2.10,2.08,2.15,2.19,2.24,2.30,2.38,2.42,2.46,2.49,2.52,2.55,2.58,2.61,2.64,2.66,2.69,2.75,2.77,CANONICAL_ANCHORS.dfii10_pct],
       spread2s10s: [0.22,0.28,0.34,0.41,0.52,0.61,0.74,0.68,0.61,0.54,0.49,0.44,0.40,0.38,0.34,0.31,0.29,0.26,0.25,0.23,0.21,0.20,0.18,0.17],
-      termPrem: [0.32,0.36,0.41,0.46,0.49,0.52,0.55,0.58,0.61,0.63,0.65,0.67,0.69,0.71,0.72,0.74,0.75,0.77,0.78,0.80,0.81,0.82,0.84,0.85],
+      termPrem: [0.32,0.36,0.41,0.46,0.49,0.52,0.55,0.58,0.61,0.63,0.65,0.67,0.69,0.71,0.72,0.74,0.75,0.77,0.78,0.80,0.81,0.825,0.85,CANONICAL_ANCHORS.threefytp10_pct],
       epu:   [138.2,142.5,149.0,161.4,155.8,148.2,152.6,158.9,163.4,167.8,171.2,169.5,172.0,168.4,174.6,179.2,176.5,173.8,177.1,180.4,182.0,183.7,185.91,185.91],
       rde:   [-0.01,-0.01,-0.02,-0.02,-0.02,-0.02,-0.03,-0.03,-0.03,-0.03,-0.04,-0.03,-0.03,-0.04,-0.04,-0.05,-0.05,-0.04,-0.04,-0.04,-0.05,-0.04,-0.04,-0.04],
       gscpi: [-0.28,-0.22,-0.15,-0.08,-0.12,-0.05,0.02,0.06,0.04,-0.03,0.01,0.05,0.08,0.11,0.09,0.14,0.12,0.07,0.10,0.13,0.15,0.14,0.16,0.18],
@@ -840,20 +1042,20 @@
     };
 
     const SAMPLE_DAILY_BRIEF = {
-      meta: { source: 'fallback', as_of: 'Dec 26, 2026' },
-      regime: 'Plumbing Watch · Transition',
+      meta: { source: 'fallback', as_of: 'Dec 29, 2026' },
+      regime: 'Plumbing Watch · Supply Weight',
       tone: 'amber',
-      text: 'Foreign official custody holdings ticked up +$28.8B WoW to $2.551T (WMTSECL1, Dec 16), yet the 10Y ACM term premium pushed to 0.88% — bond math is pricing supply weight, not a calm bid. At home, prime-age labor participation sits at 83.5% against a 61.8% headline rate (a 21.7 pp aging wedge), keeping hourly wages at +3.0% YoY nominal even as real pay runs −0.7%. Meanwhile, energy and metals carry real friction — WTI at $80.51/bbl, Brent at $87.56/bbl, and copper at $5.49/lb — while maritime disruption risk lingers long after headline cycles move on. Ignore the consensus victory lap; watch the auction tails and physical transit counts.'
+      text: 'Foreign central banks added $28.8B to Fed custody last week ($2.551T total, WMTSECL1 Dec 16), and the long end shrugged — 10Y term premia sit at 0.88% (+88 bps, THREEFYTP10 Dec 18) with real yields pinned at 2.86% (DFII10 Dec 22). That is not panic; it is duration math meeting an impatient ledger. Meanwhile, 83.5% prime-age participation against a 61.8% headline rate leaves a 21.7 pp retirement wedge, holding nominal pay at +3.0% YoY even while real wages run −0.7% and WTI ($80.51), Brent ($87.56), and copper ($5.49/lb) keep physical costs honest. Save the victory laps for TV — check the auction tails and the ship counts.'
     };
 
     const SAMPLE_GLOBAL = {
-      meta: { source: 'sample', as_of: 'Dec 2026', note: 'WMTSECL1 & THREEFYTP10 verified Dec 2026; historical curve, auctions, GPR & PortWatch series illustrative until fetch_data.py runs.' },
+      meta: { source: 'fallback', as_of: 'Dec 2026', note: 'WMTSECL1, THREEFYTP10 & DFII10 verified Dec 2026; historical curve, auctions, GPR & PortWatch illustrative until fetch_data.py runs.' },
       months: ['Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'],
-      custody_t: [2.61, 2.59, 2.57, 2.54, 2.52, 2.50, 2.51, 2.49, 2.50, 2.51, 2.522, 2.551],
-      term_prem_10y: [0.58, 0.61, 0.66, 0.70, 0.72, 0.69, 0.74, 0.78, 0.81, 0.80, 0.825, 0.878],
-      custody_wow_bn: 28.8,
-      custody_date: 'Dec 16, 2026',
-      tp_date: 'Dec 18, 2026',
+      custody_t: [2.61, 2.59, 2.57, 2.54, 2.52, 2.50, 2.51, 2.49, 2.50, 2.51, 2.522, CANONICAL_ANCHORS.wmtsecl1_t],
+      term_prem_10y: [0.58, 0.61, 0.66, 0.70, 0.72, 0.69, 0.74, 0.78, 0.81, 0.80, 0.825, CANONICAL_ANCHORS.threefytp10_pct],
+      custody_wow_bn: CANONICAL_ANCHORS.wmtsecl1_wow_bn,
+      custody_date: CANONICAL_ANCHORS.wmtsecl1_date,
+      tp_date: CANONICAL_ANCHORS.threefytp10_date,
       auctions: [
         { tenor: '2Y Note', date: 'Dec 2026', btc: 2.61, indirect: 64.2, tail: -0.4, dealer: 13.8 },
         { tenor: '5Y Note', date: 'Dec 2026', btc: 2.38, indirect: 67.5, tail: 0.9, dealer: 14.2 },
@@ -873,86 +1075,190 @@
       ]
     };
 
+    const SAMPLE_CYCLES = {
+      meta: { source: 'fallback', as_of: 'Dec 28, 2026', note: '1940–1952 proxy/YCC benchmarks; 1953+ anchored to FRED GS10/DGS10 milestones.' },
+      years: [1940,1942,1945,1948,1951,1954,1957,1960,1963,1966,1969,1972,1975,1978,1980,1981,1984,1987,1990,1993,1996,1999,2002,2005,2008,2011,2014,2017,2020,2021,2022,2023,2024,2025,2026],
+      yields: [2.21,2.46,2.37,2.44,2.57,2.40,3.65,4.12,4.00,4.92,6.67,6.21,7.99,8.41,11.46,15.32,12.44,8.39,8.55,5.87,6.44,5.65,4.61,4.29,3.66,2.78,2.54,2.33,0.52,1.45,2.95,3.96,4.21,4.18,5.04],
+      current_dgs10: CANONICAL_ANCHORS.dgs10_pct,
+      current_date: CANONICAL_ANCHORS.dgs10_date,
+      regimes: [
+        { era: '1942–1951 · WWII YCC & Repression', range: '2.0% – 2.5%', anchor: 'Fed bill peg 0.375%, bond cap 2.50% (NY Fed SR 913)', mech: 'Financial repression & negative real rates post-WWII' },
+        { era: '1953–1981 · Great Inflation Climb', range: '2.4% → 15.84%', anchor: 'Accord exit → Guns & Butter → Volcker shock', mech: 'Unanchored inflation expectations + energy shocks' },
+        { era: '1981–2020 · 39Y Disinflation Bull', range: '15.84% → 0.52%', anchor: 'Central bank credibility, globalization, QE/ZIRP', mech: 'Baby-boom savings surge & falling r*' },
+        { era: '2020–2026 · Post-COVID Repricing', range: '0.52% → 5.04%', anchor: 'Primary deficits, QT, FY26 interest $1.36T', mech: 'Duration supply weight & sticky real yields (DFII10 2.86%)' }
+      ]
+    };
+
     const state = {
       fiscal: SAMPLE_FISCAL,
       regional: SAMPLE_REGIONAL,
       economy: SAMPLE_ECONOMY,
-      liveFiscal: false,
-      liveRegional: false,
-      dailyBrief: SAMPLE_DAILY_BRIEF,
       global: SAMPLE_GLOBAL,
-      liveEconomy: false,
-      liveGlobal: false,
-      liveBrief: false
+      dailyBrief: SAMPLE_DAILY_BRIEF,
+      cycles: SAMPLE_CYCLES,
+      canonical: {
+        dfii10: CANONICAL_ANCHORS.dfii10_pct,
+        dfii10Date: CANONICAL_ANCHORS.dfii10_date,
+        threefytp10: CANONICAL_ANCHORS.threefytp10_pct,
+        threefytp10Date: CANONICAL_ANCHORS.threefytp10_date
+      },
+      feedStatus: {
+        fiscal: 'fallback',
+        regional: 'fallback',
+        economy: 'fallback',
+        global: 'fallback',
+        brief: 'fallback',
+        cycles: 'fallback'
+      },
+      feedErrors: {}
     };
 
-    // ---------------- DYNAMIC LIVE JSON FETCH + FALLBACK ----------------
-    async function hydrateData() {
-      let badge = document.getElementById('data-source-badge');
-      try {
-        const res = await fetch('./data/fiscal_liquidity.json', { cache: 'no-store' });
-        if (res.ok) {
-          const j = await res.json();
-          if (j && Array.isArray(j.labels) && j.labels.length >= 6) {
-            state.fiscal = j;
-            state.liveFiscal = true;
-          }
-        }
-      } catch (_) {}
+    function mergeEconomySafely(fallbackObj, liveObj) {
+      return {
+        ...fallbackObj,
+        ...liveObj,
+        months: Array.isArray(liveObj.months) && liveObj.months.length > 0 ? liveObj.months : fallbackObj.months,
+        prime_lfpr: Array.isArray(liveObj.prime_lfpr) && liveObj.prime_lfpr.length > 0 ? liveObj.prime_lfpr : fallbackObj.prime_lfpr,
+        headline_lfpr: Array.isArray(liveObj.headline_lfpr) && liveObj.headline_lfpr.length > 0 ? liveObj.headline_lfpr : fallbackObj.headline_lfpr,
+        jolts: {
+          ...fallbackObj.jolts,
+          ...(liveObj.jolts || {}),
+          separations: Number.isFinite(liveObj.jolts?.separations)
+            ? liveObj.jolts.separations
+            : (Number.isFinite(liveObj.jolts?.quits) && Number.isFinite(liveObj.jolts?.layoffs)
+                ? +(liveObj.jolts.quits + liveObj.jolts.layoffs + 0.3).toFixed(2)
+                : fallbackObj.jolts.separations)
+        },
+        national_wage: {
+          ...fallbackObj.national_wage,
+          ...(liveObj.national_wage || {}),
+          yoy_real: Number.isFinite(liveObj.national_wage?.yoy_real)
+            ? liveObj.national_wage.yoy_real
+            : fallbackObj.national_wage.yoy_real
+        },
+        metro_wages: Array.isArray(liveObj.metro_wages) && liveObj.metro_wages.length > 0 ? liveObj.metro_wages : fallbackObj.metro_wages,
+        commodities: Array.isArray(liveObj.commodities) && liveObj.commodities.length > 0 ? liveObj.commodities : fallbackObj.commodities,
+        comm_idx: (liveObj.comm_idx && Array.isArray(liveObj.comm_idx.labels) && liveObj.comm_idx.labels.length > 0)
+          ? liveObj.comm_idx
+          : fallbackObj.comm_idx
+      };
+    }
 
-      try {
-        const res = await fetch('./data/regional_housing.json', { cache: 'no-store' });
-        if (res.ok) {
-          const j = await res.json();
-          if (j && Array.isArray(j.metros) && j.metros.length > 0) {
-            state.regional = j;
-            state.liveRegional = true;
-          }
-        }
-      } catch (_) {}
+    function syncCanonicalMetrics() {
+      // Single source of truth for DFII10 & THREEFYTP10 across Tab 01, Tab 03, Tab 05 & Daily Brief
+      const f = state.fiscal;
+      const g = state.global;
+      const liveTpFromFiscal = Array.isArray(f.termPrem) && f.termPrem.length > 0 ? Number(f.termPrem[f.termPrem.length - 1]) : NaN;
+      const liveTpFromGlobal = Array.isArray(g.term_prem_10y) && g.term_prem_10y.length > 0 ? Number(g.term_prem_10y[g.term_prem_10y.length - 1]) : NaN;
+      const canonicalTp = state.feedStatus.global === 'live' && Number.isFinite(liveTpFromGlobal)
+        ? liveTpFromGlobal
+        : (state.feedStatus.fiscal === 'live' && Number.isFinite(liveTpFromFiscal) ? liveTpFromFiscal : CANONICAL_ANCHORS.threefytp10_pct);
 
-      try {
-        const res = await fetch('./data/labor_commodities.json', { cache: 'no-store' });
-        if (res.ok) {
-          const j = await res.json();
-          if (j && Array.isArray(j.months) && j.months.length > 0) {
-            state.economy = j;
-            state.liveEconomy = true;
-          }
-        }
-      } catch (_) {}
+      const liveReal = Array.isArray(f.real10y) && f.real10y.length > 0 ? Number(f.real10y[f.real10y.length - 1]) : NaN;
+      const canonicalReal = state.feedStatus.fiscal === 'live' && Number.isFinite(liveReal)
+        ? liveReal
+        : CANONICAL_ANCHORS.dfii10_pct;
 
-      try {
-        const res = await fetch('./data/global_plumbing.json', { cache: 'no-store' });
-        if (res.ok) {
-          const j = await res.json();
-          if (j && Array.isArray(j.months) && j.months.length > 0) {
-            state.global = Object.assign({}, SAMPLE_GLOBAL, j);
-            state.liveGlobal = true;
-          }
-        }
-      } catch (_) {}
+      state.canonical.threefytp10 = canonicalTp;
+      state.canonical.dfii10 = canonicalReal;
 
-      try {
-        const res = await fetch('./data/daily_brief.json', { cache: 'no-store' });
-        if (res.ok) {
-          const j = await res.json();
-          if (j && typeof j.text === 'string' && j.text.length > 20) {
-            state.dailyBrief = j;
-            state.liveBrief = true;
-          }
-        }
-      } catch (_) {}
+      // Mirror latest canonical points into both arrays so charts & KPIs never drift
+      if (Array.isArray(f.termPrem) && f.termPrem.length > 0) f.termPrem[f.termPrem.length - 1] = canonicalTp;
+      if (Array.isArray(g.term_prem_10y) && g.term_prem_10y.length > 0) g.term_prem_10y[g.term_prem_10y.length - 1] = canonicalTp;
+      if (Array.isArray(f.real10y) && f.real10y.length > 0) f.real10y[f.real10y.length - 1] = canonicalReal;
+    }
 
-      if (state.liveFiscal || state.liveRegional || state.liveEconomy || state.liveGlobal || state.liveBrief) {
-        const dt = (state.fiscal.meta?.updated_utc || state.fiscal.meta?.as_of || '').slice(0, 10);
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 uppercase tracking-wider whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live JSON · ${dt || 'Synced'}`;
-        document.querySelectorAll('.badge-inline').forEach(el => {
-          el.textContent = 'Live JSON';
-          el.className = 'badge-inline text-[10px] font-mono text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded';
-        });
+    async function fetchFeed(key, url, validator, onSuccess) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          state.feedStatus[key] = 'fallback';
+          state.feedErrors[key] = `HTTP ${res.status}`;
+          console.warn(`[Market Miscellany for Mavens] ${key} feed unavailable (${url}): HTTP ${res.status} — using fallback snapshot.`);
+          return;
+        }
+        const json = await res.json();
+        if (!validator(json)) {
+          state.feedStatus[key] = 'fallback';
+          state.feedErrors[key] = 'Schema incomplete';
+          console.warn(`[Market Miscellany for Mavens] ${key} feed schema incomplete (${url}) — using fallback snapshot.`);
+          return;
+        }
+        onSuccess(json);
+        state.feedStatus[key] = 'live';
+      } catch (err) {
+        state.feedStatus[key] = 'fallback';
+        state.feedErrors[key] = err && err.message ? err.message : 'Fetch error';
+        console.warn(`[Market Miscellany for Mavens] ${key} feed fetch failed (${url}):`, err);
       }
+    }
+
+    function updateStatusBadges() {
+      const badge = document.getElementById('data-source-badge');
+      const keys = Object.keys(state.feedStatus);
+      const liveCount = keys.filter(k => state.feedStatus[k] === 'live').length;
+      const dt = (state.fiscal.meta?.updated_utc || state.global.meta?.updated_utc || state.fiscal.meta?.as_of || '').slice(0, 10);
+
+      if (badge) {
+        if (liveCount === keys.length) {
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 uppercase tracking-wider whitespace-nowrap';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live JSON · ${dt || 'Synced'}`;
+        } else if (liveCount > 0) {
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono text-amber-300 uppercase tracking-wider whitespace-nowrap';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Partial Live (${liveCount}/${keys.length}) · Snapshot`;
+        } else {
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/35 text-[10px] font-mono text-amber-300 uppercase tracking-wider whitespace-nowrap';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Fallback / Snapshot · Dec 2026`;
+        }
+      }
+
+      document.querySelectorAll('.badge-inline[data-feed]').forEach(el => {
+        const key = el.getAttribute('data-feed');
+        const isLive = state.feedStatus[key] === 'live';
+        if (isLive) {
+          el.textContent = 'Live JSON';
+          el.className = 'badge-inline text-[10px] font-mono text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 rounded whitespace-nowrap';
+        } else {
+          const reason = state.feedErrors[key];
+          el.textContent = 'Fallback / Snapshot';
+          el.title = reason ? `Using embedded snapshot (${reason})` : 'Using embedded fallback snapshot';
+          el.className = 'badge-inline text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded whitespace-nowrap';
+        }
+      });
+    }
+
+    // ---------------- DYNAMIC LIVE JSON FETCH + HONEST FALLBACK ----------------
+    async function hydrateData() {
+      await Promise.all([
+        fetchFeed('fiscal', './data/fiscal_liquidity.json',
+          j => j && Array.isArray(j.labels) && j.labels.length >= 6 && Array.isArray(j.walcl),
+          j => { state.fiscal = { ...SAMPLE_FISCAL, ...j, fdic: j.fdic || SAMPLE_FISCAL.fdic }; }
+        ),
+        fetchFeed('regional', './data/regional_housing.json',
+          j => j && Array.isArray(j.metros) && j.metros.length > 0,
+          j => { state.regional = j; }
+        ),
+        fetchFeed('economy', './data/labor_commodities.json',
+          j => j && Array.isArray(j.months) && j.months.length > 0,
+          j => { state.economy = mergeEconomySafely(SAMPLE_ECONOMY, j); }
+        ),
+        fetchFeed('global', './data/global_plumbing.json',
+          j => j && Array.isArray(j.months) && j.months.length > 0 && Array.isArray(j.custody_t),
+          j => { state.global = { ...SAMPLE_GLOBAL, ...j }; }
+        ),
+        fetchFeed('cycles', './data/yield_cycles.json',
+          j => j && Array.isArray(j.years) && j.years.length >= 10 && Array.isArray(j.yields),
+          j => { state.cycles = { ...SAMPLE_CYCLES, ...j, regimes: Array.isArray(j.regimes) && j.regimes.length ? j.regimes : SAMPLE_CYCLES.regimes }; }
+        ),
+        fetchFeed('brief', './data/daily_brief.json',
+          j => j && typeof j.text === 'string' && j.text.trim().length > 20,
+          j => { state.dailyBrief = j; }
+        )
+      ]);
+
+      syncCanonicalMetrics();
+      updateStatusBadges();
+
       renderFiscalCharts();
       renderMetroTable();
       renderMetroDetail();
@@ -960,6 +1266,7 @@
       renderEconomy();
       renderDailyBrief();
       renderGlobal();
+      renderYieldCycles();
     }
 
     // ---------------- MATH HELPERS (Z-SCORE, PEARSON CORR) ----------------
@@ -986,18 +1293,19 @@
     }
 
     // ---------------- TAB ROUTING ----------------
-    const tabs = ['fiscal', 'regional', 'analytics', 'economy', 'global'];
+    const tabs = ['fiscal', 'regional', 'analytics', 'economy', 'global', 'cycles'];
     function switchTab(name) {
       tabs.forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
         const btn = document.getElementById('tab-' + t);
-        btn.className = (t === name ? 'nav-active' : 'nav-inactive') + ' border px-2.5 py-1.5 rounded-md text-[11px] font-semibold font-mono transition-all whitespace-nowrap';
+        btn.className = (t === name ? 'nav-active' : 'nav-inactive') + ' border px-2.5 py-1.5 rounded-md text-[10.5px] sm:text-[11px] font-semibold font-mono transition-all whitespace-nowrap shrink-0';
       });
       if (name === 'fiscal') setTimeout(renderFiscalCharts, 40);
       if (name === 'regional') setTimeout(renderMetroDetail, 40);
       if (name === 'analytics') setTimeout(renderAnalytics, 40);
       if (name === 'economy') setTimeout(renderEconomy, 40);
       if (name === 'global') setTimeout(renderGlobal, 40);
+      if (name === 'cycles') setTimeout(renderYieldCycles, 40);
     }
     tabs.forEach(t => document.getElementById('tab-' + t).addEventListener('click', () => switchTab(t)));
 
@@ -1418,14 +1726,19 @@
 
     // ---------------- TAB 4: REAL ECONOMY (LABOR, WAGES & COMMODITIES) ----------------
     function renderEconomy() {
-      const e = state.economy;
-      const lastPa = e.prime_lfpr[e.prime_lfpr.length - 1];
-      const lastHl = e.headline_lfpr[e.headline_lfpr.length - 1];
+      let e = state.economy;
+      const safeE = mergeEconomySafely(SAMPLE_ECONOMY, e || {});
+      e = safeE;
+      const lastPa = Number(e.prime_lfpr[e.prime_lfpr.length - 1] ?? 83.5);
+      const lastHl = Number(e.headline_lfpr[e.headline_lfpr.length - 1] ?? 61.8);
+      const vuVal = Number(e.jolts.vu_ratio ?? 1.1);
+      const aheVal = Number(e.national_wage.ahe ?? 38.10);
+      const raheVal = Number(e.national_wage.yoy_real ?? -0.7);
       document.getElementById('kpi-palfpr').textContent = lastPa.toFixed(1) + '%';
       document.getElementById('kpi-lfpr').textContent = lastHl.toFixed(1) + '%';
-      document.getElementById('kpi-vu').textContent = e.jolts.vu_ratio.toFixed(1) + '×';
-      document.getElementById('kpi-ahe').textContent = '$' + e.national_wage.ahe.toFixed(2);
-      document.getElementById('kpi-rahe').textContent = (e.national_wage.yoy_real >= 0 ? '+' : '') + e.national_wage.yoy_real.toFixed(1) + '%';
+      document.getElementById('kpi-vu').textContent = vuVal.toFixed(1) + '×';
+      document.getElementById('kpi-ahe').textContent = '$' + aheVal.toFixed(2);
+      document.getElementById('kpi-rahe').textContent = (raheVal >= 0 ? '+' : '') + raheVal.toFixed(1) + '%';
 
       // LFPR Wedge Chart
       destroyChart('lfpr');
@@ -1557,10 +1870,10 @@
       const dtEl = document.getElementById('brief-date');
       const regEl = document.getElementById('brief-regime');
       const txtEl = document.getElementById('brief-text');
-      if (dtEl) dtEl.textContent = 'As of ' + (b.meta?.as_of || 'Dec 26, 2026');
+      if (dtEl) dtEl.textContent = 'As of ' + (b.meta?.as_of || 'Dec 29, 2026');
       if (txtEl) txtEl.textContent = b.text;
       if (regEl) {
-        regEl.textContent = b.regime || 'Plumbing Watch · Transition';
+        regEl.textContent = b.regime || 'Plumbing Watch · Supply Weight';
         const toneMap = {
           rose: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
           emerald: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
@@ -1579,18 +1892,18 @@
 
     function renderGlobal() {
       const g = state.global || SAMPLE_GLOBAL;
-      const lastCustody = g.custody_t[g.custody_t.length - 1];
-      const lastTp = g.term_prem_10y[g.term_prem_10y.length - 1];
-      const gprGap = g.gprt[g.gprt.length - 1] - g.gpra[g.gpra.length - 1];
+      const lastCustody = Number(g.custody_t[g.custody_t.length - 1] ?? CANONICAL_ANCHORS.wmtsecl1_t);
+      const lastTp = Number(state.canonical.threefytp10 ?? CANONICAL_ANCHORS.threefytp10_pct);
+      const gprGap = Number(g.gprt[g.gprt.length - 1]) - Number(g.gpra[g.gpra.length - 1]);
       const tenY = g.auctions.find(a => a.tenor.includes('10Y')) || g.auctions[0];
 
-      document.getElementById('kpi-custody').textContent = '$' + Number(lastCustody).toFixed(3) + 'T';
+      document.getElementById('kpi-custody').textContent = '$' + lastCustody.toFixed(3) + 'T';
       const wowSign = g.custody_wow_bn >= 0 ? '+' : '';
-      document.getElementById('kpi-custody-sub').textContent = `${wowSign}$${Number(g.custody_wow_bn).toFixed(1)}B WoW · ${g.custody_date || 'Dec 16, 2026'}`;
-      document.getElementById('kpi-global-tp').textContent = Number(lastTp).toFixed(2) + '%';
-      document.getElementById('kpi-global-tp-sub').textContent = `THREEFYTP10 · ${g.tp_date || 'Dec 18, 2026'}`;
+      document.getElementById('kpi-custody-sub').textContent = `${wowSign}$${Number(g.custody_wow_bn).toFixed(1)}B WoW · ${g.custody_date || CANONICAL_ANCHORS.wmtsecl1_date}`;
+      document.getElementById('kpi-global-tp').textContent = `${lastTp.toFixed(2)}% (+${Math.round(lastTp * 100)} bps)`;
+      document.getElementById('kpi-global-tp-sub').textContent = `THREEFYTP10 · ${g.tp_date || CANONICAL_ANCHORS.threefytp10_date}`;
       document.getElementById('kpi-indirect').textContent = Number(tenY.indirect).toFixed(1) + '%';
-      document.getElementById('kpi-gpr-gap').textContent = (gprGap >= 0 ? '+' : '') + gprGap + ' pts';
+      document.getElementById('kpi-gpr-gap').textContent = (gprGap >= 0 ? '+' : '') + Math.round(gprGap) + ' pts';
 
       // Auction table
       const aBody = document.getElementById('auction-tbody');
@@ -1641,7 +1954,6 @@
         });
       }
 
-      // Chart 2: GPR Threats/Acts vs Physical Chokepoint Flows
       renderGprChokepointChart();
     }
 
@@ -1696,6 +2008,133 @@
         rows.push([m, g.custody_t[i], g.term_prem_10y[i], g.gprt[i], g.gpra[i], g.choke_composite[i], g.choke_hormuz[i], g.choke_suez[i]].join(','));
       });
       downloadFile('global_plumbing_narrative.csv', rows.join('\n'), 'text/csv');
+    });
+
+    // ---------------- TAB 6: SECULAR BOND YIELD CYCLES ----------------
+    let chartYieldCycles = null;
+    let activeCycleRange = 'all';
+
+    function renderYieldCycles() {
+      const c = state.cycles || SAMPLE_CYCLES;
+      const curY = Number(c.current_dgs10 ?? c.yields[c.yields.length - 1] ?? CANONICAL_ANCHORS.dgs10_pct);
+      const offLow = curY - 0.52;
+      const kpiNow = document.getElementById('kpi-cycles-now');
+      const kpiSub = document.getElementById('kpi-cycles-sub');
+      const kpiOff = document.getElementById('kpi-cycles-offlow');
+      if (kpiNow) kpiNow.textContent = curY.toFixed(2) + '%';
+      if (kpiSub) kpiSub.textContent = 'FRED · ' + (c.current_date || CANONICAL_ANCHORS.dgs10_date);
+      if (kpiOff) kpiOff.textContent = (offLow >= 0 ? '+' : '') + offLow.toFixed(2) + ' pp';
+
+      // Sync aging wedge tie-back from Tab 04
+      const e = state.economy || SAMPLE_ECONOMY;
+      if (Array.isArray(e.prime_lfpr) && Array.isArray(e.headline_lfpr)) {
+        const pa = Number(e.prime_lfpr[e.prime_lfpr.length - 1] ?? 83.5);
+        const hl = Number(e.headline_lfpr[e.headline_lfpr.length - 1] ?? 61.8);
+        const pEl = document.getElementById('cycles-palfpr');
+        const hEl = document.getElementById('cycles-lfpr');
+        const wEl = document.getElementById('cycles-wedge');
+        if (pEl) pEl.textContent = pa.toFixed(1) + '%';
+        if (hEl) hEl.textContent = hl.toFixed(1) + '%';
+        if (wEl) wEl.textContent = (pa - hl).toFixed(1) + ' pp';
+      }
+
+      // Regime table
+      const tbody = document.getElementById('cycles-regime-tbody');
+      if (tbody) {
+        tbody.innerHTML = (c.regimes || SAMPLE_CYCLES.regimes).map(r => `
+          <tr class="hover:bg-termCard/70 transition-colors">
+            <td class="py-2.5 px-3.5 font-mono font-semibold text-white whitespace-nowrap">${r.era}</td>
+            <td class="py-2.5 px-2.5 font-mono text-sky-300 whitespace-nowrap">${r.range}</td>
+            <td class="py-2.5 px-2.5 text-slate-300">${r.anchor}</td>
+            <td class="py-2.5 px-3.5 text-slate-400">${r.mech}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Filter series by selected range
+      const pts = c.years.map((y, i) => ({ y: Number(y), v: Number(c.yields[i]) })).filter(p => {
+        if (activeCycleRange === 'rise') return p.y <= 1981;
+        if (activeCycleRange === 'fall') return p.y >= 1981 && p.y <= 2020;
+        if (activeCycleRange === 'post20') return p.y >= 2020;
+        return true;
+      });
+      const labels = pts.map(p => String(p.y));
+      const vals = pts.map(p => p.v);
+      const yccCap = pts.map(() => 2.50);
+
+      const ctx = document.getElementById('chartYieldCycles');
+      if (!ctx) return;
+      if (chartYieldCycles) chartYieldCycles.destroy();
+      chartYieldCycles = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'US 10Y Treasury Yield (%)',
+              data: vals,
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56,189,248,0.12)',
+              fill: true,
+              tension: 0.22,
+              borderWidth: 2.25,
+              pointRadius: pts.length <= 15 ? 3.5 : 2,
+              pointHoverRadius: 5
+            },
+            {
+              label: '1942–51 WWII YCC Cap (2.50%)',
+              data: yccCap,
+              borderColor: '#f59e0b',
+              borderDash: [5, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: item => `${item.dataset.label}: ${Number(item.raw).toFixed(2)}%`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { ...darkTicks, maxTicksLimit: 14 }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { ...darkTicks, callback: v => v + '%' },
+              grid: darkGrid,
+              title: { display: true, text: 'Yield (%)', color: '#64748b', font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('#cycle-range-group button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCycleRange = btn.dataset.range;
+        document.querySelectorAll('#cycle-range-group button').forEach(b => {
+          b.className = (b.dataset.range === activeCycleRange ? 'pill-active' : 'pill-inactive') + ' px-2 py-1 rounded font-semibold whitespace-nowrap';
+        });
+        renderYieldCycles();
+      });
+    });
+
+    document.getElementById('export-cycles-csv').addEventListener('click', () => {
+      const c = state.cycles || SAMPLE_CYCLES;
+      const rows = ['year,us_10y_yield_pct,source_note'];
+      c.years.forEach((y, i) => {
+        const src = y < 1953 ? 'Historical proxy / YCC benchmark' : 'FRED GS10/DGS10';
+        rows.push([y, c.yields[i], `"${src}"`].join(','));
+      });
+      downloadFile('secular_bond_yield_cycles.csv', rows.join('\n'), 'text/csv');
     });
 
     // ---------------- INIT ----------------

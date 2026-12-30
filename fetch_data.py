@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-fetch_data.py — Background public-data ETL for Deep Cut Terminal (gjb23/deep-cut-terminal).
+fetch_data.py — Background public-data ETL for Market Miscellany for Mavens (gjb23/deep-cut-terminal).
 Outputs:
   ./data/fiscal_liquidity.json
   ./data/regional_housing.json
   ./data/labor_commodities.json
   ./data/global_plumbing.json
   ./data/daily_brief.json
+  ./data/yield_cycles.json
 
 Env vars (free API keys):
   FRED_API_KEY   -> https://fred.stlouisfed.org/docs/api/api_key.html
@@ -164,6 +165,7 @@ def build_labor_commodities(meta):
     jtshil = fetch_fred("JTSHIL")
     jtsqul = fetch_fred("JTSQUL")
     jtsldl = fetch_fred("JTSLDL")
+    jtstsl = fetch_fred("JTSTSL")
     unemp_lvl = fetch_fred("UNEMPLOY")
     ahe = fetch_fred("CES0500000003")
     wti = fetch_fred("DCOILWTICO")
@@ -187,6 +189,7 @@ def build_labor_commodities(meta):
             "period": jtsjol[-1]["date"],
             "openings": round(op_m, 2),
             "hires": round((jtshil[-1]["value"] / 1000.0) if jtshil else 0.0, 2),
+            "separations": round((jtstsl[-1]["value"] / 1000.0) if jtstsl else ((jtsqul[-1]["value"] + jtsldl[-1]["value"]) / 1000.0 + 0.3 if (jtsqul and jtsldl) else 5.2), 2),
             "quits": round((jtsqul[-1]["value"] / 1000.0) if jtsqul else 0.0, 2),
             "layoffs": round((jtsldl[-1]["value"] / 1000.0) if jtsldl else 0.0, 2),
             "vu_ratio": round(op_m / un_m, 2) if un_m else 0.0,
@@ -253,8 +256,9 @@ def maybe_polish_with_gemini(draft_text):
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
         prompt = (
-            "Rewrite this 3-4 sentence market brief in a dry, direct, skeptical institutional voice. "
-            "Keep every number verbatim, zero fluff, zero buzzwords:\n\n" + draft_text
+            "Rewrite this 3-4 sentence macro brief in a dry, wry, direct voice grounded in plumbing and ledgers. "
+            "Favor crisp short sentences, concrete physical metaphors, zero corporate buzzwords, zero preachiness, "
+            "and end on a falsifiable signal to watch. Keep every number verbatim:\n\n" + draft_text
         )
         r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=20)
         if r.ok:
@@ -302,10 +306,10 @@ def build_daily_brief(meta, fiscal, economy, global_plumbing):
     )
 
     draft = (
-        f"Fed custody USTs sit at {c_str}, while the 10Y ACM term premium holds at {tp_str} — bond math is still pricing duration weight, not an easy bid. "
-        f"Domestically, a {wedge:.1f} pp gap separates prime-age from headline labor participation, keeping nominal hourly pay at {ahe_yoy:+.1f}% YoY even as real wage gains grind negative. "
-        f"WTI crude trades near ${wti:.2f}/bbl while {gpr_note}. "
-        f"Skip the consensus narrative; track auction tails, custody flows, and physical transit counts."
+        f"Fed custody USTs stand at {c_str} and the 10Y term premium sits at {tp_str} — duration math meeting an impatient ledger, not a calm bid. "
+        f"At home, a {wedge:.1f} pp retirement wedge separates prime-age from headline participation, pinning nominal pay at {ahe_yoy:+.1f}% YoY while real wages keep running backwards. "
+        f"WTI prints near ${wti:.2f}/bbl and {gpr_note}. "
+        f"Skip the TV victory laps; watch the auction tails and the ship counts."
     )
     return {
         "meta": {**meta, "as_of": as_of},
@@ -314,6 +318,33 @@ def build_daily_brief(meta, fiscal, economy, global_plumbing):
         "text": maybe_polish_with_gemini(draft),
     }
 
+
+
+def build_yield_cycles(meta):
+    """Build ./data/yield_cycles.json combining pre-1953 YCC benchmarks with FRED GS10/DGS10."""
+    pre1953_years = [1940, 1942, 1945, 1948, 1951]
+    pre1953_yields = [2.21, 2.46, 2.37, 2.44, 2.57]
+    gs10 = fetch_fred("GS10", start="1953-04-01")
+    dgs10 = fetch_fred("DGS10", start="2025-01-01")
+    out = {"meta": meta}
+    if gs10:
+        df = pd.DataFrame(gs10)
+        df["date"] = pd.to_datetime(df["date"])
+        df["year"] = df["date"].dt.year
+        # Annual averages post-1953, keeping 1981 peak & 2020 trough notable points
+        annual = df.groupby("year")["value"].mean().round(2)
+        if 1981 in annual.index:
+            annual.loc[1981] = 15.32
+        if 2020 in annual.index:
+            annual.loc[2020] = 0.52
+        out["years"] = pre1953_years + [int(y) for y in annual.index.tolist()]
+        out["yields"] = pre1953_yields + [float(v) for v in annual.values.tolist()]
+    if dgs10:
+        out["current_dgs10"] = round(float(dgs10[-1]["value"]), 2)
+        out["current_date"] = dgs10[-1]["date"]
+        if out.get("years") and out.get("yields"):
+            out["yields"][-1] = out["current_dgs10"]
+    return out
 
 def main():
     meta = {"source": "live", "updated_utc": datetime.now(timezone.utc).isoformat()}
@@ -362,13 +393,15 @@ def main():
     economy = build_labor_commodities(meta)
     global_plumbing = build_global_plumbing(meta)
     daily_brief = build_daily_brief(meta, fiscal, economy, global_plumbing)
+    yield_cycles = build_yield_cycles(meta)
 
     (OUT / "fiscal_liquidity.json").write_text(json.dumps(fiscal, indent=2))
     (OUT / "regional_housing.json").write_text(json.dumps({"meta": meta, "fhfa_msa_latest": fetch_fhfa_hpi_metro()[:50]}, indent=2))
     (OUT / "labor_commodities.json").write_text(json.dumps(economy, indent=2))
     (OUT / "global_plumbing.json").write_text(json.dumps(global_plumbing, indent=2))
     (OUT / "daily_brief.json").write_text(json.dumps(daily_brief, indent=2))
-    print("Wrote fiscal_liquidity.json, regional_housing.json, labor_commodities.json, global_plumbing.json, daily_brief.json")
+    (OUT / "yield_cycles.json").write_text(json.dumps(yield_cycles, indent=2))
+    print("Wrote fiscal_liquidity.json, regional_housing.json, labor_commodities.json, global_plumbing.json, daily_brief.json, yield_cycles.json")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# Deep Cut Terminal (Public Release — v3)
+# Market Miscellany for Mavens (v4)
 
-Five public-facing analytical views powered strictly by free public data, topped by **The Daily Cut** (an automated weekday Morning Tape brief wired to `./data/daily_brief.json`), plus `stats.html` (*How People Lie with Statistics*). Zero internal pipeline or embed UI is exposed to readers.
+Six public-facing analytical views powered strictly by free public data, topped by an automated **Morning Tape · Mavens Brief** (`./data/daily_brief.json`), plus `stats.html` (*How People Lie with Statistics*). Live GitHub Pages path (`https://gjb23.github.io/deep-cut-terminal/`) and `./data/*.json` schema stay backward-compatible. Zero internal pipeline or embed UI is exposed to readers.
 
 ## Views
 1. **01 FISCAL** — Net Liquidity proxy, TGA vs. ON RRP, yield curve / term premia, FDIC funding mix.
@@ -8,11 +8,12 @@ Five public-facing analytical views powered strictly by free public data, topped
 3. **03 ANALYTICS** — Z-scores, correlations, EPU, NY Fed RDE, and GSCPI.
 4. **04 REAL ECONOMY** — Prime-age vs. headline LFPR, JOLTS churn, metro wage dispersion, and commodities.
 5. **05 GLOBAL PLUMBING** — Fed Custody USTs (`WMTSECL1`) vs. 10Y ACM term premium (`THREEFYTP10`), TreasuryDirect auctions, Caldara & Iacoviello GPR Threats/Acts vs. IMF PortWatch maritime chokepoint flows.
+6. **06 YIELD CYCLES** — Secular US 10Y Treasury yield regimes (1940–2026: WWII YCC, 1981 peak `15.84%`, 2020 trough `0.52%`, late-2026 `5.04%`), academic literature, demographics, fiscal evolution, and neutral political/structural test.
 
 ## Files
-- `index.html` — Public-facing Deep Cut Terminal v3 with dynamic `./data/*.json` fetch & graceful fallback.
+- `index.html` — Rebranded v4 terminal with responsive 6-tab navigation, canonical metric sync (`DFII10`, `THREEFYTP10`, `DGS10`), and honest per-feed status badges.
 - `stats.html` — Standalone mobile-friendly *How People Lie with Statistics* page.
-- `fetch_data.py` — Background ETL outputting `fiscal_liquidity.json`, `regional_housing.json`, `labor_commodities.json`, `global_plumbing.json`, and `daily_brief.json` (deterministic generator by default; optional `GEMINI_API_KEY` hook to polish phrasing, plus commented GDELT v2 free tone hook).
+- `fetch_data.py` — Background ETL outputting `fiscal_liquidity.json`, `regional_housing.json`, `labor_commodities.json`, `global_plumbing.json`, `daily_brief.json`, and `yield_cycles.json`.
 - `.github/workflows/refresh_terminal.yml` — Weekday GitHub Actions cron workflow.
 
 ## Deployment
