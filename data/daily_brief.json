@@ -1,10 +1,10 @@
 {
   "meta": {
     "source": "live",
-    "updated_utc": "2026-12-31T20:27:02.050005+00:00",
-    "as_of": "Dec 31, 2026"
+    "updated_utc": "2027-01-01T20:42:41.570668+00:00",
+    "as_of": "Jan 01, 2027"
   },
   "regime": "Plumbing Watch \u00b7 Supply Weight",
   "tone": "amber",
-  "text": "Fed custody USTs stand at $2.556T (+5.1B WoW) and the 10Y term premium sits at 0.90% \u2014 duration math meeting an impatient ledger, not a calm bid. At home, a 21.7 pp retirement wedge separates prime-age from headline participation, pinning nominal pay at +3.0% YoY while real wages keep running backwards. WTI prints near $80.90/bbl and GPR threats sit +20 pts over realized acts. Skip the TV victory laps; watch the auction tails and the ship counts."
+  "text": "Fed custody USTs stand at $2.554T (-2.0B WoW) and the 10Y term premium sits at 0.90% \u2014 duration math meeting an impatient ledger, not a calm bid. At home, a 21.7 pp retirement wedge separates prime-age from headline participation, pinning nominal pay at +3.0% YoY while real wages keep running backwards. WTI prints near $80.90/bbl and GPR threats sit +20 pts over realized acts. Skip the TV victory laps; watch the auction tails and the ship counts."
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "live",
-    "updated_utc": "2026-12-31T20:27:02.050005+00:00"
+    "updated_utc": "2027-01-01T20:42:41.570668+00:00"
   },
   "months": [
     "Jan 26",
@@ -29,7 +29,7 @@
     2.582,
     2.569,
     2.544,
-    2.556
+    2.554
   ],
   "term_prem_10y": [
     0.615,
@@ -45,8 +45,8 @@
     0.875,
     0.897
   ],
-  "custody_wow_bn": 5.1,
-  "custody_date": "2026-12-23",
+  "custody_wow_bn": -2.0,
+  "custody_date": "2026-12-30",
   "tp_date": "2026-12-24",
   "auction_status": "fallback:could not convert string to float: 'null'",
   "gprt": [
